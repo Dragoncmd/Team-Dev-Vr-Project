@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Molecule Lab: Visualise Chemistry in 3D (VR and AR)</title>
+<style>
+:root{--forest:#1B4332;--warm:#F5F5DC;--terra:#C05621;--light:#D4E9E2;--dark:#334155;--slate:#64748B}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--warm);color:var(--dark);min-height:100vh}
+header{background:var(--forest);color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{margin:0;font-size:22px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+button{background:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:600;color:var(--forest);cursor:pointer;font-size:14px}
+button:hover{opacity:.9}
+button.active,button.primary{background:var(--terra);color:#fff}
+main{display:grid;grid-template-columns:1fr 300px;gap:16px;padding:16px;max-width:1200px;margin:0 auto}
+#stage{position:relative;height:70vh;min-height:420px;background:linear-gradient(#fbfbf0,var(--light));border-radius:14px;overflow:hidden;box-shadow:0 4px 14px #0002}
+#stage canvas{display:block;width:100%;height:100%}
+#xrbar{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:2;pointer-events:none}
+#xrbar button,#xrbar a{pointer-events:auto}
+#panel{background:#fff;border-radius:14px;padding:20px;box-shadow:0 4px 14px #0001}
+#panel h2{color:var(--forest);margin:0 0 10px;font-size:20px}
+#desc{font-size:15px;line-height:1.5;margin:0 0 12px}
+#detail{font-size:14px;line-height:1.5;background:var(--light);padding:10px;border-radius:8px;min-height:60px;margin:0 0 12px}
+.hint{color:var(--slate);font-size:13px;margin:0}
+#label{position:absolute;pointer-events:none;background:var(--forest);color:#fff;padding:6px 10px;border-radius:8px;font-size:13px;transform:translate(-50%,-130%);display:none;white-space:nowrap}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 Molecule Lab</h1>
+  <div class="controls">
+    <button data-mol="water" class="active">Water</button>
+    <button data-mol="methane">Methane</button>
+    <button data-mol="ammonia">Ammonia</button>
+    <button data-mol="co2">CO₂</button>
+    <button id="split">Split bonds</button>
+    <button id="react" class="primary">Make water (2H₂ + O₂)</button>
+  </div>
+</header>
+
+<main>
+  <div id="stage"><div id="label"></div><div id="xrbar"></div></div>
+  <aside id="panel">
+    <h2 id="title"></h2>
+    <p id="desc"></p>
+    <div id="detail"></div>
+    <p class="hint">Desktop: drag to rotate, scroll to zoom, click an atom. VR/AR: point a controller and press the trigger on atoms or menu buttons.</p>
+  </aside>
+</main>
+
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ARButton } from 'three/addons/webxr/ARButton.js';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
+
+// ---------- Data ----------
+const ELEMENTS = {
+  H:{symbol:'H',name:'Hydrogen',color:0xf2f2f2,r:0.3,electrons:1},
+  C:{symbol:'C',name:'Carbon',color:0x4a4a4a,r:0.45,electrons:4},
+  N:{symbol:'N',name:'Nitrogen',color:0x3050f8,r:0.42,electrons:5},
+  O:{symbol:'O',name:'Oxygen',color:0xe0302a,r:0.45,electrons:6}
+};
+// Approximate geometry in angstroms; scaled by S for display.
+const S = 2;
+const MOLECULES = {
+  water:{
+    title:'Water (H₂O)',
+    atoms:[['O',0,0,0],['H',0.757,0.586,0],['H',-0.757,0.586,0]],
+    bonds:[[0,1],[0,2]],
+    info:'One oxygen shares electrons with two hydrogens. The bent shape (about 104.5°) makes water a polar molecule.'
+  },
+  methane:{
+    title:'Methane (CH₄)',
+    atoms:[['C',0,0,0],['H',0.629,0.629,0.629],['H',-0.629,-0.629,0.629],['H',-0.629,0.629,-0.629],['H',0.629,-0.629,-0.629]],
+    bonds:[[0,1],[0,2],[0,3],[0,4]],
+    info:'Carbon bonds to four hydrogens in a tetrahedron, with bond angles of about 109.5°.'
+  },
+  ammonia:{
+    title:'Ammonia (NH₃)',
+    atoms:[['N',0,0,0],['H',0.951,-0.34,0],['H',-0.4755,-0.34,0.8236],['H',-0.4755,-0.34,-0.8236]],
+    bonds:[[0,1],[0,2],[0,3]],
+    info:'Nitrogen has a lone pair of electrons that pushes the three hydrogens into a pyramid shape.'
+  },
+  co2:{
+    title:'Carbon dioxide (CO₂)',
+    atoms:[['C',0,0,0],['O',1.16,0,0],['O',-1.16,0,0]],
+    bonds:[[0,1],[0,2]],
+    info:'The molecule is linear. Carbon shares two pairs of electrons with each oxygen, so the pull on each side cancels out.'
+  }
+};
+
+// ---------- DOM refs ----------
+const stage = document.getElementById('stage');
+const labelEl = document.getElementById('label');
+const titleEl = document.getElementById('title');
+const descEl = document.getElementById('desc');
+const detailEl = document.getElementById('detail');
+const splitBtn = document.getElementById('split');
+
+// ---------- Renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(stage.clientWidth, stage.clientHeight);
+renderer.xr.enabled = true;
+stage.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, stage.clientWidth / stage.clientHeight, 0.1, 100);
+camera.position.set(0, 1.5, 7);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x88aa88, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+sun.position.set(3, 5, 4);
+scene.add(sun);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+const world = new THREE.Group();   // molecules
+const ui = new THREE.Group();      // floating VR/AR menu and info panel
+ui.visible = false;
+scene.add(world, ui);
+
+// ---------- Shared geometry & materials ----------
+const UP = new THREE.Vector3(0, 1, 0);
+const sphereGeo = new THREE.SphereGeometry(1, 32, 24);
+const BOND_GEO = new THREE.CylinderGeometry(0.1, 0.1, 1, 12); // centred, length 1
+const bondMat = new THREE.MeshStandardMaterial({color:0x8a8a8a, roughness:0.5});
+
+function makeAtom(el, pos){
+  const e = ELEMENTS[el];
+  const m = new THREE.Mesh(sphereGeo, new THREE.MeshStandardMaterial({color:e.color, roughness:0.35}));
+  m.scale.setScalar(e.r);
+  m.position.copy(pos);
+  m.userData = {el, home: pos.clone(), apart: pos.clone()};
+  return m;
+}
+
+// ---------- State ----------
+let parts = [];        // [{group, atoms, bonds}]
+let split = false;
+let reacting = false;
+let reactStart = 0;
+let reactObjs = [];
+let labelAtom = null;
+const info = {title:'', text:'', detail:''};
+
+// ---------- Molecules ----------
+function clearWorld(){
+  parts.forEach(p => world.remove(p.group));
+  parts = [];
+  labelAtom = null;
+  labelEl.style.display = 'none';
+}
+
+function buildMolecule(key, x = 0){
+  const def = MOLECULES[key];
+  const group = new THREE.Group();
+  group.position.x = x;
+  world.add(group);
+
+  const atoms = def.atoms.map(([el, ax, ay, az]) => {
+    const m = makeAtom(el, new THREE.Vector3(ax * S, ay * S, az * S));
+    group.add(m);
+    return m;
+  });
+  const bonds = def.bonds.map(([i, j]) => {
+    const m = new THREE.Mesh(BOND_GEO, bondMat);
+    group.add(m);
+    return {m, a: atoms[i], b: atoms[j]};
+  });
+
+  // Where each atom flies to when bonds are split
+  const c = new THREE.Vector3();
+  atoms.forEach(a => c.add(a.userData.home));
+  c.divideScalar(atoms.length);
+  atoms.forEach(a => {
+    const d = a.userData.home.clone().sub(c);
+    if (d.lengthSq() < 1e-4) d.set(0, 1, 0.5);
+    a.userData.apart = a.userData.home.clone().add(d.normalize().multiplyScalar(1.6));
+  });
+
+  parts.push({group, atoms, bonds});
+}
+
+// ---------- Info (DOM + in-headset panel) ----------
+function setInfo(title, text){
+  info.title = title; info.text = text;
+  titleEl.textContent = title;
+  descEl.textContent = text;
+  drawInfo();
+}
+function setDetail(text){
+  info.detail = text;
+  detailEl.textContent = text;
+  drawInfo();
+}
+
+const infoCanvas = document.createElement('canvas');
+infoCanvas.width = 1024; infoCanvas.height = 512;
+const infoCtx = infoCanvas.getContext('2d');
+const infoTex = new THREE.CanvasTexture(infoCanvas);
+const infoPanel = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.6, 1.3),
+  new THREE.MeshBasicMaterial({map: infoTex, transparent: true})
+);
+infoPanel.position.set(0, 0.75, 0);
+ui.add(infoPanel);
+
+function wrapLines(g, text, maxW){
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  words.forEach(w => {
+    const test = line ? line + ' ' + w : w;
+    if (g.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+    else line = test;
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+
+function drawInfo(){
+  const g = infoCtx;
+  g.clearRect(0, 0, 1024, 512);
+  g.fillStyle = 'rgba(255,255,255,0.96)';
+  g.beginPath(); g.roundRect(0, 0, 1024, 512, 40); g.fill();
+
+  g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillStyle = '#1B4332'; g.font = 'bold 60px system-ui';
+  g.fillText(info.title, 40, 36);
+
+  g.fillStyle = '#334155'; g.font = '34px system-ui';
+  let y = 124;
+  wrapLines(g, info.text, 944).slice(0, 4).forEach(l => { g.fillText(l, 40, y); y += 46; });
+
+  g.fillStyle = '#1B4332'; g.font = 'italic 32px system-ui';
+  y += 16;
+  wrapLines(g, info.detail, 944).slice(0, 3).forEach(l => { g.fillText(l, 40, y); y += 42; });
+
+  infoTex.needsUpdate = true;
+}
+
+// ---------- Reaction: 2H₂ + O₂ → 2H₂O ----------
+function diatomic(el){
+  const g = new THREE.Group();
+  const bar = new THREE.Mesh(BOND_GEO, bondMat);
+  bar.rotation.z = Math.PI / 2;
+  bar.scale.set(1, 1.2, 1);
+  g.add(bar);
+  [-0.6, 0.6].forEach(x => g.add(makeAtom(el, new THREE.Vector3(x, 0, 0))));
+  return g;
+}
+
+function startReaction(){
+  if (reacting) return;
+  clearWorld();
+  reacting = true;
+  reactStart = performance.now();
+  setInfo('Reaction: 2H₂ + O₂ → 2H₂O',
+    'Two hydrogen molecules and one oxygen molecule drift together. Their bonds break and re-form as two water molecules.');
+  setDetail('Watch the atoms regroup: 4 hydrogen and 2 oxygen go in, and the same atoms come out as water.');
+
+  const specs = [
+    {el:'H', from:[-4, 1.0, 0], to:[-0.9, 0.5, 0]},
+    {el:'H', from:[-4, -1.0, 0], to:[-0.9, -0.5, 0]},
+    {el:'O', from:[4, 0, 0], to:[0.9, 0, 0]}
+  ];
+  reactObjs = specs.map(s => {
+    const o = diatomic(s.el);
+    o.position.set(...s.from);
+    o.userData.from = new THREE.Vector3(...s.from);
+    o.userData.to = new THREE.Vector3(...s.to);
+    world.add(o);
+    return o;
+  });
+}
+
+function finishReaction(){
+  reactObjs.forEach(o => world.remove(o));
+  reactObjs = [];
+  reacting = false;
+  buildMolecule('water', -2.2);
+  buildMolecule('water', 2.2);
+  setInfo('Two water molecules formed', 'Tap or point at any atom to inspect it, or split the bonds to see the parts.');
+  setDetail('Each oxygen now bonds to two hydrogens, so the reaction is balanced.');
+}
+
+// ---------- Actions shared by desktop buttons and VR menu ----------
+function selectMolecule(key){
+  if (reacting) return;
+  clearWorld();
+  buildMolecule(key);
+  const d = MOLECULES[key];
+  setInfo(d.title, d.info);
+  setDetail('Tap an atom to see what it is and how many valence electrons it has.');
+  document.querySelectorAll('[data-mol]').forEach(b => b.classList.toggle('active', b.dataset.mol === key));
+}
+
+function toggleSplit(){
+  split = !split;
+  splitBtn.classList.toggle('active', split);
+  splitBtn.textContent = split ? 'Join bonds' : 'Split bonds';
+}
+
+function inspect(atom){
+  const e = ELEMENTS[atom.userData.el];
+  labelAtom = atom;
+  labelEl.textContent = `${e.symbol} · ${e.name}`;
+  labelEl.style.display = 'block';
+  setDetail(`${e.name} (${e.symbol}) has ${e.electrons} valence electron${e.electrons > 1 ? 's' : ''}. ` +
+    'These are the electrons it shares to form bonds.');
+}
+
+document.querySelectorAll('[data-mol]').forEach(btn =>
+  btn.addEventListener('click', () => selectMolecule(btn.dataset.mol)));
+splitBtn.addEventListener('click', toggleSplit);
+document.getElementById('react').addEventListener('click', startReaction);
+
+// ---------- Animation / bonds / labels ----------
+function updateBonds(p){
+  p.bonds.forEach(({m, a, b}) => {
+    m.visible = !split;
+    if (!split) {
+      const dir = new THREE.Vector3().subVectors(b.position, a.position);
+      const len = dir.length();
+      m.position.addVectors(a.position, b.position).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(UP, dir.clone().normalize());
+      m.scale.set(1, len, 1);
+    }
+  });
+}
+
+function placeLabel(){
+  if (!labelAtom || renderer.xr.isPresenting) return;
+  const v = labelAtom.getWorldPosition(new THREE.Vector3()).project(camera);
+  labelEl.style.left = ((v.x + 1) / 2 * stage.clientWidth) + 'px';
+  labelEl.style.top = ((1 - v.y) / 2 * stage.clientHeight) + 'px';
+}
+
+function frame(){
+  if (!renderer.xr.isPresenting) controls.update();
+  parts.forEach(p => {
+    p.atoms.forEach(a => a.position.lerp(split ? a.userData.apart : a.userData.home, 0.08));
+    updateBonds(p);
+  });
+  if (reacting) {
+    const t = Math.min(1, (performance.now() - reactStart) / 2500);
+    const e = t * t * (3 - 2 * t);
+    reactObjs.forEach(o => o.position.lerpVectors(o.userData.from, o.userData.to, e));
+    if (t >= 1) finishReaction();
+  }
+  placeLabel();
+  renderer.render(scene, camera);
+}
+renderer.setAnimationLoop(frame);
+
+// ---------- Desktop mouse picking ----------
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downAt = null;
+
+renderer.domElement.addEventListener('pointerdown', e => {
+  downAt = {x: e.clientX, y: e.clientY};
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) return; // was a drag
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(parts.flatMap(p => p.atoms))[0];
+  if (hit) inspect(hit.object);
+  else { labelAtom = null; labelEl.style.display = 'none'; }
+});
+
+// ---------- VR / AR: floating menu and controllers ----------
+const uiButtons = [];
+
+function makeButton(label, x, y, onClick){
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 180;
+  const g = c.getContext('2d');
+  g.fillStyle = '#1B4332';
+  g.beginPath(); g.roundRect(4, 4, 504, 172, 30); g.fill();
+  g.fillStyle = '#ffffff';
+  g.font = 'bold 50px system-ui';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(label, 256, 92);
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.4, 0.14),
+    new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true})
+  );
+  mesh.position.set(x, y, 0.01);
+  mesh.userData.onClick = onClick;
+  ui.add(mesh);
+  uiButtons.push(mesh);
+}
+
+const menu = [
+  ['Water',    () => selectMolecule('water')],
+  ['Methane',  () => selectMolecule('methane')],
+  ['Ammonia',  () => selectMolecule('ammonia')],
+  ['CO₂',      () => selectMolecule('co2')],
+  ['Split',    toggleSplit],
+  ['Make H₂O', startReaction]
+];
+menu.forEach(([label, fn], i) => {
+  const x = (i - (menu.length - 1) / 2) * 0.45;
+  makeButton(label, x, -0.6, fn);
+});
+
+const controllers = [0, 1].map(i => renderer.xr.getController(i));
+const rayLine = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1)]),
+  new THREE.LineBasicMaterial({color: 0xC05621})
+);
+const vrRaycaster = new THREE.Raycaster();
+const tmpMatrix = new THREE.Matrix4();
+const rayOrigin = new THREE.Vector3();
+const rayDir = new THREE.Vector3();
+
+function onSelect(e){
+  const c = e.target;
+  tmpMatrix.identity().extractRotation(c.matrixWorld);
+  rayOrigin.setFromMatrixPosition(c.matrixWorld);
+  rayDir.set(0, 0, -1).applyMatrix4(tmpMatrix);
+  vrRaycaster.ray.set(rayOrigin, rayDir);
+
+  const btn = vrRaycaster.intersectObjects(uiButtons, false)[0];
+  if (btn) { btn.object.userData.onClick(); return; }
+
+  const atom = vrRaycaster.intersectObjects(parts.flatMap(p => p.atoms), false)[0];
+  if (atom) inspect(atom.object);
+}
+
+controllers.forEach(c => {
+  c.add(rayLine.clone());
+  c.addEventListener('selectstart', onSelect);
+  scene.add(c);
+});
+
+// ---------- AR / VR buttons ----------
+const xrBar = document.getElementById('xrbar');
+[ARButton.createButton(renderer), VRButton.createButton(renderer)].forEach(b => {
+  b.style.position = 'static';
+  b.style.transform = 'none';
+  b.style.left = '';
+  b.style.bottom = '';
+  xrBar.appendChild(b);
+});
+
+// ---------- Session layout ----------
+renderer.xr.addEventListener('sessionstart', () => {
+  const immersive = renderer.xr.getSession().mode === 'immersive-vr';
+  if (immersive) {
+    world.position.set(0, 1.1, -2.5);
+    world.scale.setScalar(0.45);
+    ui.position.set(0, 1.2, -2.0);
+  } else {
+    world.position.set(0, -0.2, -1.5);
+    world.scale.setScalar(0.4);
+    ui.position.set(0, 0.2, -1.0);
+    ui.scale.setScalar(0.5);
+  }
+  ui.visible = true;
+  labelEl.style.display = 'none';
+  labelAtom = null;
+});
+
+renderer.xr.addEventListener('sessionend', () => {
+  world.position.set(0, 0, 0);
+  world.scale.setScalar(1);
+  ui.position.set(0, 0, 0);
+  ui.scale.setScalar(1);
+  ui.visible = false;
+});
+
+// ---------- Resize ----------
+window.addEventListener('resize', () => {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+// ---------- Start ----------
+selectMolecule('water');
+</script>
+</body>
+</html>
