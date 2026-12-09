@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SciVR Lab — Interactive 3D &amp; VR Chemistry &amp; Physics Website</title>
+  <title>Atomi — VR Chemistry &amp; Physics Lab</title>
   <meta name="description" content="VR-first interactive chemistry and physics laboratory for students. Grab molecules, inspect Bohr electron shells, trigger chemical reactions, and experiment with pendulums, projectiles, and planetary orbits in WebXR.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1270,83 +1270,115 @@ footer {
   }
 }
 
+/* ---------- Game mode: VR room only, no website chrome ---------- */
+body.game-mode { background: #050d0a; overflow: hidden; }
+body.game-mode .lab-section { padding: 0; }
+body.game-mode .lab-section .workbench { display: block; width: 100vw; max-width: none; margin: 0; height: 100vh; }
+body.game-mode .stage-card {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; min-height: 0; max-height: none;
+  border: 0; border-radius: 0; box-shadow: none;
+}
+body.game-mode .inspector-panel {
+  position: fixed; top: 64px; right: 14px; bottom: 64px; width: 340px; z-index: 20;
+  background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+body.game-mode .inspector-panel.panel-hidden { display: none; }
+#game-panel-toggle { position: fixed; bottom: 68px; right: 14px; z-index: 30; display: none; }
+body.game-mode #game-panel-toggle { display: inline-flex; }
+/* ---------- Atomi intro: loading + main menu ---------- */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #1d4d3b 0%, #0b1a15 60%, #050d0a 100%);
+  color: #eaf7f0;
+  font-family: var(--font-sans);
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+#intro.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+#intro .orbit-bg { position: absolute; inset: 0; pointer-events: none; }
+#intro .orbit {
+  position: absolute; left: 50%; top: 50%;
+  border: 1px solid rgba(110, 231, 183, 0.18);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotateX(68deg);
+  animation: spin 14s linear infinite;
+}
+#intro .orbit::after {
+  content: ""; position: absolute; width: 12px; height: 12px; border-radius: 50%;
+  background: #6ee7b7; top: -6px; left: 50%; margin-left: -6px;
+  box-shadow: 0 0 18px #6ee7b7;
+}
+#intro .orbit.o2 { animation-duration: 22s; animation-direction: reverse; border-color: rgba(251, 146, 60, 0.2); }
+#intro .orbit.o2::after { background: #fb923c; box-shadow: 0 0 18px #fb923c; }
+#intro .orbit.o3 { animation-duration: 30s; border-color: rgba(96, 165, 250, 0.2); }
+#intro .orbit.o3::after { background: #60a5fa; box-shadow: 0 0 18px #60a5fa; }
+@keyframes spin { from { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(0deg); } to { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(360deg); } }
+
+#intro .intro-card { position: relative; text-align: center; padding: 24px; max-width: 560px; width: 100%; }
+#intro .logo-mark {
+  width: 84px; height: 84px; margin: 0 auto 18px; border-radius: 24px;
+  background: linear-gradient(135deg, #6ee7b7, #2d6a4f);
+  display: grid; place-items: center; box-shadow: 0 20px 50px rgba(110, 231, 183, 0.25);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+#intro .logo-mark svg { width: 46px; height: 46px; }
+#intro h1 { margin: 0; font-size: clamp(3rem, 9vw, 5rem); font-weight: 800; letter-spacing: -0.04em; background: linear-gradient(90deg, #ffffff, #6ee7b7 60%, #fb923c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#intro .sub { margin: 8px 0 0; font-size: 1.2rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase; color: #a7f3d0; }
+
+#intro .loader { margin: 34px auto 0; width: min(340px, 80%); }
+#intro .loader-label { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.78rem; color: #a7f3d0; margin-bottom: 8px; }
+#intro .loader-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+#intro .loader-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #6ee7b7, #fb923c); transition: width 0.12s linear; }
+
+#intro .menu { margin-top: 34px; display: grid; gap: 12px; opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; }
+#intro.menu-on .menu { opacity: 1; transform: none; pointer-events: auto; }
+#intro.menu-on .loader { opacity: 0; transition: opacity 0.4s; }
+#intro .loader { transition: opacity 0.4s; }
+#intro .menu-btn {
+  font: inherit; font-weight: 700; font-size: 1rem; padding: 14px 20px; border-radius: 16px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: #eaf7f0;
+  backdrop-filter: blur(10px); transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+#intro .menu-btn:hover { background: rgba(110,231,183,0.14); border-color: rgba(110,231,183,0.5); transform: translateY(-1px); }
+#intro .menu-btn.primary { background: linear-gradient(135deg, #fb923c, #c05621); border-color: transparent; color: #fff; box-shadow: 0 12px 30px rgba(192,86,33,0.35); }
+#intro .menu-btn small { display: block; font-weight: 500; font-size: 0.78rem; opacity: 0.75; margin-top: 2px; }
+#intro .countdown { font-family: var(--font-mono); font-size: 0.8rem; color: #a7f3d0; margin: 6px 0 0; }
+@media (prefers-reduced-motion: reduce) { #intro .orbit, #intro .logo-mark { animation: none; } }
 </style>
 </head>
-<body>
-  <!-- Navigation -->
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#top" class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3" fill="currentColor"/>
-            <circle cx="5" cy="7" r="2.2"/>
-            <circle cx="19" cy="7" r="2.2"/>
-            <circle cx="12" cy="20" r="2.2"/>
-            <line x1="9.6" y1="10.4" x2="6.8" y2="8.4"/>
-            <line x1="14.4" y1="10.4" x2="17.2" y2="8.4"/>
-            <line x1="12" y1="15" x2="12" y2="17.8"/>
-          </svg>
-        </span>
-        <span>SciVR Lab</span>
-        <span class="brand-badge">VR Chem &amp; Physics</span>
-      </a>
-
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#lab">VR Workbench</a>
-        <a href="#molecules">Specialized Labs</a>
-        <a href="#guide">VR Controls</a>
-        <a href="#about">About</a>
-      </nav>
-
-      <div class="nav-actions">
-        <button id="nav-fullscreen" class="btn btn-ghost btn-sm" type="button">Fullscreen Lab</button>
-        <a href="#lab" class="btn btn-primary btn-sm">Enter Lab</a>
-      </div>
+<body class="game-mode">
+<div id="intro" role="dialog" aria-label="Atomi">
+  <div class="orbit-bg" aria-hidden="true">
+    <div class="orbit" style="width:min(70vw,640px);height:min(70vw,640px)"></div>
+    <div class="orbit o2" style="width:min(58vw,520px);height:min(58vw,520px)"></div>
+    <div class="orbit o3" style="width:min(46vw,420px);height:min(46vw,420px)"></div>
+  </div>
+  <div class="intro-card">
+    <div class="logo-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+        <circle cx="24" cy="24" r="4" fill="#fff"/>
+        <ellipse cx="24" cy="24" rx="18" ry="7"/>
+        <ellipse cx="24" cy="24" rx="18" ry="7" transform="rotate(60 24 24)"/>
+        <ellipse cx="24" cy="24" rx="18" ry="7" transform="rotate(-60 24 24)"/>
+      </svg>
     </div>
-  </header>
-
-  <!-- Hero -->
-  <section id="top" class="hero">
-    <div class="container hero-grid">
-      <div>
-        <div class="eyebrow">
-          <span class="eyebrow-dot"></span>
-          Built for Student VR Headsets, AR &amp; Desktop 3D
-        </div>
-        <h1>Interactive <span>Chemistry &amp; Physics Labs</span> in Virtual Reality</h1>
-        <p class="hero-lead">
-          Step into a grounded WebXR science lab. Grab molecules with VR controllers, inspect Bohr electron shells, watch balanced reactions, and run live pendulum, projectile, and orbital mechanics experiments.
-        </p>
-        <div class="hero-cta">
-          <a href="#lab" class="btn btn-forest">Launch Interactive Workbench</a>
-          <a href="#guide" class="btn btn-ghost">VR Headset Controls</a>
-          <span id="vr-compat-badge" class="vr-compat-pill">Initializing 3D Lab...</span>
-        </div>
-      </div>
-
-      <div class="hero-highlights" aria-label="Platform capabilities">
-        <div class="stat-card">
-          <div class="stat-value">Chem + Phy</div>
-          <div class="stat-label">Molecules, Bohr shells, reactions &amp; mechanics</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">6DoF VR</div>
-          <div class="stat-label">Controller models, laser rays, grab &amp; haptics</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">PubChem</div>
-          <div class="stat-label">Search and load any 3D compound structure</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">Quest / PC</div>
-          <div class="stat-label">Runs directly in headset browser via WebXR</div>
-        </div>
-      </div>
+    <h1>Atomi</h1>
+    <p class="sub">huss huss huss</p>
+    <div class="loader" id="intro-loader">
+      <div class="loader-label"><span>Loading lab</span><span id="intro-pct">0%</span></div>
+      <div class="loader-track"><div class="loader-fill" id="intro-fill"></div></div>
     </div>
-  </section>
-
-  <!-- Main Interactive 3D & VR Lab Workbench -->
+    <nav class="menu" aria-label="Start">
+      <button type="button" class="menu-btn primary" id="intro-enter">Enter VR Room<small>Classroom, reactions and experiments</small></button>
+    </nav>
+  </div>
+</div>
   <section id="lab" class="lab-section">
     <div class="container workbench">
       <!-- 3D Viewport Stage -->
@@ -1390,7 +1422,8 @@ footer {
       </div>
 
       <!-- Inspector & Specialized Labs Sidebar -->
-      <aside class="inspector-panel" aria-label="Chemistry and Physics lab controls">
+      <button type="button" class="hud-btn" id="game-panel-toggle" aria-pressed="true">Lab Menu</button>
+      <aside class="inspector-panel" id="game-panel" aria-label="Chemistry and Physics lab controls">
         <div class="panel-tabs" role="tablist">
           <button type="button" class="tab-btn active" data-tab="molecules" role="tab">Molecules</button>
           <button type="button" class="tab-btn" data-tab="chemlabs" role="tab">Chem &amp; Bohr</button>
@@ -1449,6 +1482,10 @@ footer {
                 <button type="button" class="reaction-card-btn" data-rxn="methane_combustion">
                   <span class="rxn-eq">CH₄ + 2O₂ → CO₂ + 2H₂O</span>
                   <span class="rxn-name">Methane Combustion</span>
+                </button>
+                <button type="button" class="reaction-card-btn" data-rxn="sodium_water">
+                  <span class="rxn-eq">2Na + 2H₂O → 2NaOH + H₂</span>
+                  <span class="rxn-name">Sodium in Water (blast)</span>
                 </button>
               </div>
             </div>
@@ -1636,128 +1673,6 @@ footer {
   </section>
 
   <!-- Specialized Chemistry & Physics Labs Directory -->
-  <section id="molecules" class="section section-alt">
-    <div class="container">
-      <div class="section-header">
-        <h2>Specialized Chemistry &amp; Physics Labs</h2>
-        <p>Designed for classroom demonstrations and self-paced student exploration—every lab runs both on desktop and inside a VR headset.</p>
-      </div>
-
-      <div class="card-grid-3">
-        <article class="feature-card">
-          <h3>VSEPR Molecular Geometry</h3>
-          <p>Inspect bent H₂O (104.5°), tetrahedral CH₄ (109.5°), pyramidal NH₃, linear CO₂, planar ethene, and ethanol—or pull bonds apart.</p>
-          <div class="catalog-footer">
-            <span class="catalog-tag">Chemistry · VSEPR</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="water">Open in Lab</button>
-          </div>
-        </article>
-
-        <article class="feature-card">
-          <h3>Bohr Electron Shell Visualizer</h3>
-          <p>Examine 3D orbiting electrons across K, L, and M shells alongside proton/neutron nuclei for Hydrogen, Carbon, Oxygen, Sodium, and Chlorine.</p>
-          <div class="catalog-footer">
-            <span class="catalog-tag">Chemistry · Atomic</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-bohr="C">Open Carbon Atom</button>
-          </div>
-        </article>
-
-        <article class="feature-card">
-          <h3>Carbon Dioxide &amp; Double Bonds</h3>
-          <p>Visualize true single, double, and triple covalent bonds in 3D space—or search millions of compounds live via PubChem 3D.</p>
-          <div class="catalog-footer">
-            <span class="catalog-tag">Chemistry · Bonding</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="co2">Open CO₂</button>
-          </div>
-        </article>
-
-        <article class="feature-card">
-          <h3>Simple Pendulum Lab</h3>
-          <p>Test how string length and gravity (Earth 9.81, Moon 1.62, Mars 3.72 m/s²) alter oscillation period T = 2π√(L/g) in real time.</p>
-          <div class="catalog-footer">
-            <span class="catalog-tag">Physics · Mechanics</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-physics="pendulum">Launch Pendulum</button>
-          </div>
-        </article>
-
-        <article class="feature-card">
-          <h3>3D Projectile Motion Lab</h3>
-          <p>Fire projectiles at 30°, 45°, or 60° across Earth and Mars gravity to see live parabolic trajectories, peak height, and range.</p>
-          <div class="catalog-footer">
-            <span class="catalog-tag">Physics · Kinematics</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-physics="projectile">Launch Projectile</button>
-          </div>
-        </article>
-
-        <article class="feature-card">
-          <h3>Planetary Orbits &amp; Kepler's Law</h3>
-          <p>Observe Mercury, Venus, Earth (+ Moon), and Mars orbiting at physically scaled velocities demonstrating T² ∝ a³.</p>
-          <div class="catalog-footer">
-            <span class="catalog-tag">Physics · Astrophysics</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-physics="orbits">Launch Orbits</button>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- VR Headset Controls & Ergonomics Guide -->
-  <section id="guide" class="section">
-    <div class="container">
-      <div class="section-header">
-        <h2>Designed First for Student VR Headsets</h2>
-        <p>Open this website inside Meta Quest Browser, Pico Browser, or any WebXR-capable headset over HTTPS or localhost and click <strong>ENTER VR</strong>.</p>
-      </div>
-
-      <div class="card-grid-3">
-        <article class="feature-card">
-          <div class="card-icon">🎯</div>
-          <h3>Trigger: Point &amp; Select</h3>
-          <p>Aim either controller laser ray at the floating 3D Lab Console to switch between Chemistry, Bohr Atoms, and Physics labs—or click atoms and planets to inspect them with haptic feedback.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="card-icon">✊</div>
-          <h3>Grip / Squeeze: Grab &amp; Move</h3>
-          <p>Hold the side grip button on either controller to physically pick up a molecule, pendulum rig, or solar system in mid-air and inspect bond angles from any side.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="card-icon">🕹️</div>
-          <h3>Thumbsticks: Rotate &amp; Scale</h3>
-          <p>Use the right thumbstick to smoothly spin the experiment in 3D, and the left thumbstick to pull the model closer or scale it larger for classroom viewing.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- About Section -->
-  <section id="about" class="section section-alt">
-    <div class="container">
-      <div class="section-header">
-        <h2>About Team Dev SciVR Lab</h2>
-        <p>
-          Built so schools and students can experience specialized Chemistry and Physics laboratories in Virtual Reality, Augmented Reality, and desktop browsers with zero installation—powered by Three.js, WebXR, and open PubChem 3D data.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer>
-    <div class="container footer-inner">
-      <div>
-        <div class="footer-brand">SciVR Lab · Team Dev VR Chemistry &amp; Physics Project</div>
-        <small>Built with Three.js, WebXR (6DoF VR &amp; AR), and PubChem 3D PUG REST.</small>
-      </div>
-      <div class="footer-links">
-        <a href="#top">Top</a>
-        <a href="#lab">VR Workbench</a>
-        <a href="#molecules">Specialized Labs</a>
-        <a href="#guide">VR Controls</a>
-      </div>
-    </div>
-  </footer>
 
   <script type="importmap">
     {
@@ -1938,6 +1853,19 @@ footer {
           { kind: 'diatomic', el: 'O', order: 2, from: [4.2, -1.1, 0], to: [1.0, -0.55, 0] }
         ],
         products: [{ key: 'water', x: -3.2, y: 0 }, { key: 'co2', x: 0, y: 0 }, { key: 'water', x: 3.2, y: 0 }]
+      },
+      sodium_water: {
+        key: 'sodium_water',
+        kind: 'bench',
+        equation: '2Na + 2H₂O → 2NaOH + H₂',
+        title: 'Reaction: 2Na + 2H₂O → 2NaOH + H₂',
+        description: 'Sodium, an alkali metal, reacts violently with water. It skates across the surface, releases hydrogen, and can ignite.',
+        detail: 'Watch for the hydrogen bubbles, the heat, and the orange flame. Sodium melts at 98 °C, and the heat of reaction can melt it.',
+        doneTitle: 'Sodium Hydroxide Solution Formed',
+        doneDescription: 'All the sodium has reacted. The water now holds NaOH(aq), a strong base.',
+        doneDetail: 'End state: NaOH(aq) is colourless and strongly basic (pH ≈ 14, turns phenolphthalein pink). The reaction is strongly exothermic. Flammable H₂ gas escaped and ignited.',
+        reactants: [],
+        products: []
       }
     };
 
@@ -2478,19 +2406,407 @@ footer {
     pedestalRing.position.y = -1.9;
     scene.add(pedestalRing);
 
+    // ===== Classroom + chemistry bench =====
+    const floaters = [];
+    const fxTextures = {};
+    let chalkBoard = null;
+
+    function glowTexture(key, inner, outer) {
+      if (fxTextures[key]) return fxTextures[key];
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const x = c.getContext('2d');
+      const grad = x.createRadialGradient(64, 64, 4, 64, 64, 64);
+      grad.addColorStop(0, inner);
+      grad.addColorStop(0.45, outer);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = grad;
+      x.fillRect(0, 0, 128, 128);
+      fxTextures[key] = new THREE.CanvasTexture(c);
+      return fxTextures[key];
+    }
+
+    function makeWoodTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const x = c.getContext('2d');
+      const planks = 8;
+      const h = 512 / planks;
+      for (let i = 0; i < planks; i++) {
+        const shade = 120 + Math.round(Math.random() * 26);
+        x.fillStyle = `rgb(${shade + 40}, ${shade - 8}, ${shade - 50})`;
+        x.fillRect(0, i * h, 512, h);
+        x.fillStyle = 'rgba(60,30,10,0.09)';
+        for (let k = 0; k < 6; k++) x.fillRect(0, i * h + Math.random() * h, 512, 1 + Math.random() * 2);
+        x.fillStyle = 'rgba(40,20,8,0.5)';
+        x.fillRect(0, i * h, 512, 3);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.wrapS = THREE.RepeatWrapping;
+      t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(3, 3);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    // lines: string or [text, size, weight, color]
+    function paintBoard(canvas, lines, bg, fg) {
+      const x = canvas.getContext('2d');
+      x.fillStyle = bg;
+      x.fillRect(0, 0, canvas.width, canvas.height);
+      x.fillStyle = 'rgba(255,255,255,0.05)';
+      x.fillRect(0, 0, canvas.width, canvas.height / 2);
+      x.textBaseline = 'top';
+      let y = 36;
+      lines.forEach((ln) => {
+        const [text, size = 46, weight = 600, color = fg] = Array.isArray(ln) ? ln : [ln];
+        x.font = `${weight} ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+        x.fillStyle = color;
+        x.fillText(text, 48, y);
+        y += size * 1.5;
+      });
+    }
+
+    function makeBoard(lines, bg = '#1f4d3a', fg = '#f2f6f3') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024; canvas.height = 512;
+      paintBoard(canvas, lines, bg, fg);
+      return { canvas, bg, fg, tex: new THREE.CanvasTexture(canvas) };
+    }
+
+    function updateBlackboard(lines) {
+      if (!chalkBoard) return;
+      paintBoard(chalkBoard.canvas, lines, chalkBoard.bg, chalkBoard.fg);
+      chalkBoard.tex.needsUpdate = true;
+    }
+
+    function buildClassroom(parent) {
+      const W = 12, H = 4.2;
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xece7d6, roughness: 0.92, side: THREE.DoubleSide });
+      const trimMat = new THREE.MeshStandardMaterial({ color: 0x2f5d4a, roughness: 0.6, side: THREE.DoubleSide });
+      const woodMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture(), roughness: 0.7 });
+
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, 12), woodMat);
+      floor.rotation.x = -Math.PI / 2;
+      parent.add(floor);
+
+      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(W, 12), new THREE.MeshStandardMaterial({ color: 0xf6f6f0, roughness: 1, side: THREE.DoubleSide }));
+      ceiling.rotation.x = Math.PI / 2;
+      ceiling.position.y = H;
+      parent.add(ceiling);
+
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat);
+      back.position.set(0, H / 2, -6);
+      parent.add(back);
+
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat);
+      front.position.set(0, H / 2, 6);
+      front.rotation.y = Math.PI;
+      parent.add(front);
+
+      [-6, 6].forEach((sx) => {
+        const side = new THREE.Mesh(new THREE.PlaneGeometry(12, H), wallMat);
+        side.position.set(sx, H / 2, 0);
+        side.rotation.y = Math.PI / 2;
+        parent.add(side);
+        const wains = new THREE.Mesh(new THREE.BoxGeometry(0.02, 1.0, 12), trimMat);
+        wains.position.set(sx < 0 ? -5.99 : 5.99, 0.5, 0);
+        parent.add(wains);
+      });
+
+      const wainsBack = new THREE.Mesh(new THREE.BoxGeometry(W, 1.0, 0.02), trimMat);
+      wainsBack.position.set(0, 0.5, -5.99);
+      parent.add(wainsBack);
+
+      // Ceiling light panels
+      const lightMat = new THREE.MeshBasicMaterial({ color: 0xfff7e0 });
+      [-3, 0, 3].forEach((x) => [-2.5, 1.5].forEach((z) => {
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.45), lightMat);
+        p.rotation.x = Math.PI / 2;
+        p.position.set(x, H - 0.02, z);
+        parent.add(p);
+      }));
+
+      // Windows on the left wall
+      const skyCanvas = document.createElement('canvas');
+      skyCanvas.width = 256; skyCanvas.height = 256;
+      const sx2 = skyCanvas.getContext('2d');
+      const sg = sx2.createLinearGradient(0, 0, 0, 256);
+      sg.addColorStop(0, '#8fcbee');
+      sg.addColorStop(1, '#eef9ff');
+      sx2.fillStyle = sg;
+      sx2.fillRect(0, 0, 256, 256);
+      const skyMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(skyCanvas) });
+      [-2.6, 0.2, 2.6].forEach((z) => {
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.9), skyMat);
+        win.position.set(-5.97, 2.2, z);
+        win.rotation.y = Math.PI / 2;
+        parent.add(win);
+      });
+
+      // Posters on the right wall
+      const posterA = makeBoard([['Balanced Equations', 60, 800, '#c05621'], ['2H₂ + O₂ → 2H₂O', 52, 700], ['Atoms in = atoms out', 40, 500]], '#fbfaf3', '#1b4332');
+      const posterB = makeBoard([['Physics Formulas', 60, 800, '#c05621'], ['Pendulum: T = 2π√(L/g)', 40, 600], ['Projectile: R = v² sin2θ / g', 40, 600], ['Kepler: T² ∝ a³', 40, 600]], '#fbfaf3', '#1b4332');
+      [[posterA, -2.2], [posterB, 1.4]].forEach(([b, z]) => {
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.1), new THREE.MeshStandardMaterial({ map: b.tex, roughness: 0.6 }));
+        p.position.set(5.96, 2.2, z);
+        p.rotation.y = -Math.PI / 2;
+        parent.add(p);
+      });
+
+      // Blackboard (updated with the current reaction)
+      chalkBoard = makeBoard([['Welcome to the Lab', 64, 800], ['Pick a reaction or element to begin', 40, 500]]);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(6.3, 3.1, 0.06), new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.6 }));
+      frame.position.set(0, 2.1, -5.94);
+      parent.add(frame);
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshStandardMaterial({ map: chalkBoard.tex, roughness: 0.85 }));
+      board.position.set(0, 2.1, -5.9);
+      parent.add(board);
+      const tray = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.07, 0.22), new THREE.MeshStandardMaterial({ color: 0x6b4a2a }));
+      tray.position.set(0, 0.55, -5.8);
+      parent.add(tray);
+
+      // Student desks
+      const deskMat = new THREE.MeshStandardMaterial({ color: 0x9a6b3c, roughness: 0.7 });
+      [[-3.4, -3.2], [3.4, -3.2], [-3.4, -4.5], [3.4, -4.5]].forEach(([x, z]) => {
+        const d = new THREE.Group();
+        const top = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 0.7), deskMat);
+        top.position.y = 0.75;
+        d.add(top);
+        [[-0.6, -0.3], [0.6, -0.3], [-0.6, 0.3], [0.6, 0.3]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.72, 0.06), deskMat);
+          leg.position.set(lx, 0.36, lz);
+          d.add(leg);
+        });
+        d.position.set(x, 0, z);
+        parent.add(d);
+      });
+
+      // Floating atom models
+      [[-3.2, 2.8, -2.6, 0x34d399], [3.1, 3.0, -2.2, 0xf59e0b], [0, 3.3, -4.2, 0x60a5fa]].forEach(([x, y, z, col]) => {
+        const g = new THREE.Group();
+        const core = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 16), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.25 }));
+        g.add(core);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.012, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }));
+        ring.rotation.x = 1.1;
+        g.add(ring);
+        const electron = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        electron.position.set(0.5, 0, 0);
+        ring.add(electron);
+        g.position.set(x, y, z);
+        parent.add(g);
+        floaters.push({ g, ring, y, ph: Math.random() * 6, spd: 0.6 + Math.random() * 0.4 });
+      });
+    }
+
+    function animateFloaters(dt) {
+      if (!vrRoom.visible) return;
+      const now = performance.now() / 1000;
+      floaters.forEach((f) => {
+        f.g.rotation.y += dt * f.spd * 0.4;
+        f.g.position.y = f.y + Math.sin(now * 1.2 + f.ph) * 0.1;
+        f.ring.rotation.z += dt * f.spd * 2.2;
+      });
+    }
+
+    // ----- Sodium in water: timed bench reaction -----
+    const BENCH_TOTAL = 9.0;
+    const SURFACE_Y = 0.72;
+    const BENCH = { group: null, t: 0, sodium: null, flame: null, light: null, water: null, bubbles: [], parts: [], spawnAcc: 0, ignited: false, wobble: 0, flags: {}, rxn: null, spot: new THREE.Vector3() };
+    const bubbleGeo = new THREE.SphereGeometry(0.05, 8, 6);
+    const bubbleMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, roughness: 0.2 });
+    const dropGeo = new THREE.SphereGeometry(0.04, 8, 6);
+    const dropMat = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, roughness: 0.1, transparent: true, opacity: 0.9 });
+    const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffe08a });
+    const WATER_A = new THREE.Color(0x5fb3e8);
+    const WATER_B = new THREE.Color(0xeaf7ff);
+
+    function cancelBench() {
+      if (BENCH.group) world.remove(BENCH.group);
+      BENCH.group = null;
+      BENCH.sodium = null;
+      BENCH.flame = null;
+      BENCH.light = null;
+      BENCH.water = null;
+      BENCH.bubbles = [];
+      BENCH.parts = [];
+      BENCH.t = 0;
+      BENCH.ignited = false;
+      BENCH.spawnAcc = 0;
+      BENCH.wobble = 0;
+      BENCH.flags = {};
+    }
+
+    function spawnParticle(B, pos, geo, mat, speed, gravity, life) {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.copy(pos);
+      B.group.add(m);
+      B.parts.push({
+        m,
+        v: new THREE.Vector3((Math.random() - 0.5) * speed * 0.6, speed * (0.5 + Math.random() * 0.5), (Math.random() - 0.5) * speed * 0.6),
+        g: gravity, life, max: life
+      });
+    }
+
+    function spawnBubble(B) {
+      if (B.bubbles.length > 160) return;
+      const m = new THREE.Mesh(bubbleGeo, bubbleMat);
+      m.position.set(B.spot.x + (Math.random() - 0.5) * 0.3, SURFACE_Y - 0.7 - Math.random() * 0.4, B.spot.z + (Math.random() - 0.5) * 0.3);
+      B.group.add(m);
+      B.bubbles.push({ m, vy: 0.9 + Math.random() * 0.5, ph: Math.random() * 6 });
+    }
+
+    function startBench(rxn) {
+      cancelBench();
+      const B = BENCH;
+      const g = new THREE.Group();
+
+      const glass = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.5, 1.44, 2.6, 56, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0xcfeeff, transparent: true, opacity: 0.16, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false })
+      );
+      g.add(glass);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.04, 12, 56), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 }));
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = 1.3;
+      g.add(rim);
+      const water = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.42, 1.38, 2.0, 56),
+        new THREE.MeshStandardMaterial({ color: 0x5fb3e8, transparent: true, opacity: 0.55, roughness: 0.08 })
+      );
+      water.position.y = -0.3;
+      g.add(water);
+
+      const sodium = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), new THREE.MeshStandardMaterial({ color: 0xd9dde3, metalness: 0.9, roughness: 0.25 }));
+      sodium.position.set(0, 3.4, 0);
+      g.add(sodium);
+
+      const flame = new THREE.Group();
+      flame.visible = false;
+      const flameTex = glowTexture('flame', 'rgba(255,250,210,1)', 'rgba(255,140,40,0.85)');
+      for (let i = 0; i < 6; i++) {
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+        s.userData.base = 0.7 + Math.random() * 0.4;
+        s.position.set((Math.random() - 0.5) * 0.4, Math.random() * 0.3, (Math.random() - 0.5) * 0.4);
+        flame.add(s);
+      }
+      g.add(flame);
+
+      const light = new THREE.PointLight(0xff9a3c, 0, 9, 2);
+      light.position.set(0, 1.2, 0);
+      g.add(light);
+
+      B.group = g; B.water = water; B.sodium = sodium; B.flame = flame; B.light = light;
+      B.rxn = rxn;
+      world.add(g);
+      updateBlackboard([[rxn.equation, 60, 800], ['Sodium drops into water', 42, 600], ['Alkali metal: extremely reactive', 36, 500]]);
+      setDetail('Sodium (Na) is dropped into water. Watch closely.', 'Reacting...');
+      fitCameraToWorld();
+    }
+
+    function updateBench(dt) {
+      const B = BENCH;
+      if (!B.group) return;
+      B.t += dt;
+      const t = B.t;
+      const sodium = B.sodium;
+      const once = (name, fn) => { if (!B.flags[name]) { B.flags[name] = true; fn(); } };
+
+      if (t < 1.1) {
+        const k = t / 1.1;
+        sodium.position.set(0, THREE.MathUtils.lerp(3.4, SURFACE_Y + 0.2, k * k), 0);
+        sodium.rotation.x += dt * 5;
+      } else if (!B.ignited) {
+        const s = t - 1.1;
+        sodium.position.set(Math.sin(s * 2.3) * 0.8, SURFACE_Y + 0.2, Math.cos(s * 1.7) * 0.6);
+        sodium.rotation.x += dt * 6;
+        sodium.rotation.z += dt * 4;
+        once('skate', () => {
+          setDetail('Hydrogen bubbles form around the sodium. The gas pushes it skating across the surface.', 'Reacting...');
+          updateBlackboard([['2Na + 2H₂O → 2NaOH + H₂', 52, 800], ['Hydrogen gas forms (bubbles)', 40, 600], ['Sodium melts at 98 °C', 36, 500]]);
+        });
+      }
+
+      // Ignition
+      if (t >= 4.0 && !B.ignited) {
+        B.ignited = true;
+        B.wobble = 1;
+        B.flame.position.copy(sodium.position).add(new THREE.Vector3(0, 0.35, 0));
+        B.flame.visible = true;
+        for (let i = 0; i < 40; i++) spawnParticle(B, sodium.position, dropGeo, dropMat, 3.2, 9.8, 1.2 + Math.random() * 0.5);
+        for (let i = 0; i < 26; i++) spawnParticle(B, sodium.position, dropGeo, sparkMat, 3.8, 6, 0.9);
+        setDetail('Ignition: the reaction heat melts the sodium and ignites the hydrogen gas, giving an orange flame and splashes.', 'Blast!');
+        updateBlackboard([['Exothermic: heat melts Na', 46, 800], ['H₂ ignites: orange flame', 42, 600], ['Violent splash and fizz', 36, 500]]);
+      }
+
+      // Hydrogen bubbles
+      if (t >= 1.1 && t < 7.5) {
+        B.spot.copy(sodium.position);
+        B.spawnAcc += dt * (B.ignited ? 30 : 18);
+        while (B.spawnAcc >= 1) { spawnBubble(B); B.spawnAcc -= 1; }
+      }
+      for (let i = B.bubbles.length - 1; i >= 0; i--) {
+        const b = B.bubbles[i];
+        b.m.position.y += b.vy * dt;
+        b.m.position.x += Math.sin(b.m.position.y * 8 + b.ph) * 0.004;
+        if (b.m.position.y > SURFACE_Y + 0.05) { B.group.remove(b.m); B.bubbles.splice(i, 1); }
+      }
+
+      // Splashes and sparks
+      for (let i = B.parts.length - 1; i >= 0; i--) {
+        const p = B.parts[i];
+        p.life -= dt;
+        p.v.y -= p.g * dt;
+        p.m.position.addScaledVector(p.v, dt);
+        p.m.scale.setScalar(Math.max(0.2, p.life / p.max));
+        if (p.life <= 0 || p.m.position.y < SURFACE_Y - 0.4) { B.group.remove(p.m); B.parts.splice(i, 1); }
+      }
+
+      // Sodium shrinks after ignition and then melts away
+      if (B.ignited) {
+        const sh = Math.max(0.1, 1 - (t - 4) / 2.6);
+        sodium.scale.setScalar(sh);
+        sodium.visible = t < 6.6;
+        B.wobble = Math.max(0, B.wobble - dt * 0.8);
+        B.group.rotation.z = Math.sin(t * 45) * B.wobble * 0.02;
+
+        const fade = t > 7.2 ? Math.max(0, 1 - (t - 7.2) / 1.0) : 1;
+        B.flame.visible = fade > 0;
+        B.flame.children.forEach((s) => {
+          const f = 0.85 + Math.random() * 0.3;
+          s.scale.set(s.userData.base * f, s.userData.base * f * 1.4, 1);
+          s.material.opacity = fade * (0.8 + Math.random() * 0.2);
+        });
+        B.light.intensity = 1.2 * fade + (t < 4.6 ? 6 * (1 - (t - 4) / 0.6) : 0);
+      }
+
+      // Solution turns colourless as NaOH forms
+      const k = THREE.MathUtils.clamp((t - 6.5) / 2.2, 0, 1);
+      B.water.material.color.lerpColors(WATER_A, WATER_B, k);
+      B.water.material.opacity = 0.55 - 0.25 * k;
+
+      if (t >= 6.5 && !B.flags.endState) {
+        B.flags.endState = true;
+        updateBlackboard([['2Na + 2H₂O → 2NaOH + H₂', 52, 800], ['NaOH(aq): colourless, pH ≈ 14', 40, 600], ['Strongly exothermic · H₂ released', 36, 500]]);
+      }
+
+      reactionProgressBar.style.width = `${Math.min(100, (t / BENCH_TOTAL) * 100)}%`;
+
+      if (t >= BENCH_TOTAL) {
+        const rxn = B.rxn;
+        reacting = false;
+        activeReaction = null;
+        reactionBanner.classList.remove('visible');
+        setInfo(rxn.doneTitle, rxn.doneDescription, rxn.equation, ['Products Ready', 'Exothermic', 'H₂ gas released']);
+        setDetail(rxn.doneDetail, 'End state');
+      }
+    }
+
     const vrRoom = new THREE.Group();
     vrRoom.visible = false;
     scene.add(vrRoom);
 
-    const vrFloor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color: 0x0d1f18, roughness: 0.85, metalness: 0.1 }));
-    vrFloor.rotation.x = -Math.PI / 2;
-    vrRoom.add(vrFloor);
-
-    const vrGrid = new THREE.GridHelper(24, 24, 0x34d399, 0x1b4332);
-    vrGrid.position.y = 0.005;
-    vrGrid.material.transparent = true;
-    vrGrid.material.opacity = 0.35;
-    vrRoom.add(vrGrid);
+    buildClassroom(vrRoom);
 
     const labPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.78, 0.76, 40), new THREE.MeshStandardMaterial({ color: 0x163327, roughness: 0.5, metalness: 0.2 }));
     labPedestal.position.set(0, 0.38, -1.35);
@@ -2584,6 +2900,7 @@ footer {
     }
 
     function cancelReaction() {
+      cancelBench();
       reactObjs.forEach((o) => world.remove(o));
       reactObjs = [];
       reacting = false;
@@ -2839,6 +3156,8 @@ footer {
       reactionProgressBar.style.width = '0%';
       reactionBanner.classList.add('visible');
 
+      updateBlackboard([[rxn.equation, 64, 800], ['Watch the atoms rearrange', 40, 500]]);
+      if (rxn.kind === 'bench') { startBench(rxn); return; }
       reactObjs = rxn.reactants.map((s) => {
         const o = makeReactantGroup(s);
         o.position.set(...s.from);
@@ -2874,6 +3193,7 @@ footer {
 
       buildMoleculeFromDef(def);
       fitCameraToWorld();
+      updateBlackboard([[def.title, 56, 800], [def.formula, 48, 600]]);
       setInfo(def.title, def.info, def.formula, [def.geometry, def.polarity, def.molarMass]);
       setDetail('Click or point at any atom to inspect its atomic number, mass, and valence electrons.', 'Tap an atom');
 
@@ -3456,7 +3776,9 @@ footer {
       });
       if (activeSim) activeSim.update(dt);
 
-      if (reacting && activeReaction) {
+      if (reacting && activeReaction && activeReaction.kind === 'bench') {
+        updateBench(dt);
+      } else if (reacting && activeReaction) {
         const t = Math.min(1, (performance.now() - reactStart) / 2600);
         const e = t * t * (3 - 2 * t);
         reactObjs.forEach((o) => o.position.lerpVectors(o.userData.from, o.userData.to, e));
@@ -3464,6 +3786,7 @@ footer {
         if (t >= 1) finishReaction();
       }
 
+      animateFloaters(dt);
       placeLabels();
       if (infoDirty && ui.visible) { paintInfo(); infoDirty = false; }
       renderer.render(scene, camera);
@@ -3872,6 +4195,58 @@ footer {
     renderCustomList();
 
     selectMolecule('water');
+
+    // ----- Start an immersive VR session directly from the Enter button -----
+    async function startHeadsetSession() {
+      if (!navigator.xr) return false;
+      try {
+        if (!(await navigator.xr.isSessionSupported('immersive-vr'))) return false;
+        const session = await navigator.xr.requestSession('immersive-vr', {
+          optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+        });
+        await renderer.xr.setSession(session);
+        return true;
+      } catch (err) {
+        console.warn('VR session could not start:', err);
+        return false;
+      }
+    }
+
+    // ----- Atomi loading screen -> one button -> VR room -----
+    (function introSequence() {
+      const intro = document.getElementById('intro');
+      const fill = document.getElementById('intro-fill');
+      const pct = document.getElementById('intro-pct');
+      const LOAD_MS = 2400;
+      const start = performance.now();
+      const loadTimer = setInterval(() => {
+        const k = Math.min(1, (performance.now() - start) / LOAD_MS);
+        const eased = 1 - Math.pow(1 - k, 2);
+        fill.style.width = `${Math.round(eased * 100)}%`;
+        pct.textContent = `${Math.round(eased * 100)}%`;
+        if (k >= 1) {
+          clearInterval(loadTimer);
+          intro.classList.add('menu-on');
+        }
+      }, 60);
+      document.getElementById('intro-enter').addEventListener('click', async () => {
+        const started = await startHeadsetSession();
+        if (!started) {
+          setVRPreview(true);
+          setDetail('No VR headset detected, so the VR room preview is open on this screen. Open this page in the Quest or Pico browser to use VR.', 'VR Room');
+        }
+        intro.classList.add('hidden');
+        setTimeout(() => { intro.style.display = 'none'; }, 800);
+      });
+    })();
+
+    // ----- Game mode: the VR room opens when the Enter button is pressed -----
+    const gamePanel = document.getElementById('game-panel');
+    const gamePanelToggle = document.getElementById('game-panel-toggle');
+    gamePanelToggle.addEventListener('click', () => {
+      const hidden = gamePanel.classList.toggle('panel-hidden');
+      gamePanelToggle.setAttribute('aria-pressed', String(!hidden));
+    });
   </script>
 </body>
 </html>
