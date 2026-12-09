@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ARButton } from 'three/addons/webxr/ARButton.js';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
+import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
 import { ELEMENTS, MOLECULES, REACTIONS, getElement } from './data.js';
 import { fetchPubChem3D } from './pubchem.js';
 
@@ -41,18 +43,26 @@ const pubchemStatus = document.getElementById('pubchem-status');
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(stageCard.clientWidth, stageCard.clientHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 renderer.xr.enabled = true;
 stageCard.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+const roomEnvTexture = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.environment = roomEnvTexture;
+pmrem.dispose();
+
 const camera = new THREE.PerspectiveCamera(48, stageCard.clientWidth / stageCard.clientHeight, 0.1, 120);
 camera.position.set(0, 1.4, 7.2);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x7da38c, 1.55));
-const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x7da38c, 1.3));
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
 keyLight.position.set(4, 6, 5);
 scene.add(keyLight);
-const rimLight = new THREE.DirectionalLight(0xd4e9e2, 0.65);
+const rimLight = new THREE.DirectionalLight(0xd4e9e2, 0.75);
 rimLight.position.set(-5, -3, -4);
 scene.add(rimLight);
 
@@ -67,7 +77,134 @@ const ui = new THREE.Group();
 ui.visible = false;
 scene.add(world, ui);
 
-// Subtle stage reference ring (hidden in XR)
+// ---------- Grounded VR Laboratory Environment (VR-only) ----------
+const vrRoom = new THREE.Group();
+vrRoom.visible = false;
+scene.add(vrRoom);
+
+function createVRSkyTexture() {
+  const c = document.createElement('canvas');
+  c.width = 16;
+  c.height = 512;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0.0, '#07110d');
+  grad.addColorStop(0.45, '#0f241c');
+  grad.addColorStop(0.72, '#17362a');
+  grad.addColorStop(1.0, '#0b1813');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 16, 512);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const vrSkyTex = createVRSkyTexture();
+const vrSkyDome = new THREE.Mesh(
+  new THREE.SphereGeometry(28, 32, 24),
+  new THREE.MeshBasicMaterial({ map: vrSkyTex, side: THREE.BackSide, depthWrite: false })
+);
+vrRoom.add(vrSkyDome);
+
+function createVRFloorTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 1024;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 1024, 1024);
+
+  const cx = 512;
+  const cy = 512;
+  const radGrad = g.createRadialGradient(cx, cy, 40, cx, cy, 500);
+  radGrad.addColorStop(0, 'rgba(29, 78, 58, 0.36)');
+  radGrad.addColorStop(0.55, 'rgba(16, 40, 31, 0.24)');
+  radGrad.addColorStop(1, 'rgba(7, 17, 13, 0)');
+  g.fillStyle = radGrad;
+  g.fillRect(0, 0, 1024, 1024);
+
+  // Crisp subtle lab grid
+  g.strokeStyle = 'rgba(110, 231, 183, 0.11)';
+  g.lineWidth = 1.5;
+  const step = 64;
+  for (let p = 0; p <= 1024; p += step) {
+    g.beginPath();
+    g.moveTo(p, 0);
+    g.lineTo(p, 1024);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(0, p);
+    g.lineTo(1024, p);
+    g.stroke();
+  }
+
+  // Concentric calibration rings
+  [120, 220, 330, 440].forEach((r, idx) => {
+    g.strokeStyle = idx === 1 ? 'rgba(52, 211, 153, 0.28)' : 'rgba(110, 231, 183, 0.14)';
+    g.lineWidth = idx === 1 ? 2.5 : 1.5;
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.stroke();
+  });
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+
+const vrFloor = new THREE.Mesh(
+  new THREE.CircleGeometry(10, 64),
+  new THREE.MeshBasicMaterial({ map: createVRFloorTexture(), transparent: true, depthWrite: false })
+);
+vrFloor.rotation.x = -Math.PI / 2;
+vrFloor.position.y = 0.002;
+vrRoom.add(vrFloor);
+
+// Holographic Molecule Display Pedestal positioned strictly beneath the molecule zone
+const VR_MOL_POS = new THREE.Vector3(0, 1.44, -2.25);
+const VR_MOL_MAX_RADIUS = 0.52;
+const AR_MOL_POS = new THREE.Vector3(0, 0.06, -1.25);
+const AR_MOL_MAX_RADIUS = 0.33;
+
+const vrPedestal = new THREE.Group();
+vrPedestal.position.set(VR_MOL_POS.x, 0, VR_MOL_POS.z);
+
+const pedestalBase = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.56, 0.66, 0.08, 48),
+  new THREE.MeshStandardMaterial({ color: 0x10281f, roughness: 0.35, metalness: 0.45 })
+);
+pedestalBase.position.y = 0.04;
+
+const pedestalColumn = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.24, 0.34, 0.60, 40),
+  new THREE.MeshStandardMaterial({ color: 0x143327, roughness: 0.4, metalness: 0.38 })
+);
+pedestalColumn.position.y = 0.38;
+
+const pedestalTop = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.52, 0.44, 0.05, 48),
+  new THREE.MeshStandardMaterial({ color: 0x0f271e, roughness: 0.25, metalness: 0.55 })
+);
+pedestalTop.position.y = 0.68;
+
+const emitterRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.45, 0.50, 64),
+  new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.72, side: THREE.DoubleSide })
+);
+emitterRing.rotation.x = -Math.PI / 2;
+emitterRing.position.y = 0.708;
+
+const emitterGlowDisc = new THREE.Mesh(
+  new THREE.CircleGeometry(0.44, 48),
+  new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
+);
+emitterGlowDisc.rotation.x = -Math.PI / 2;
+emitterGlowDisc.position.y = 0.707;
+
+vrPedestal.add(pedestalBase, pedestalColumn, pedestalTop, emitterRing, emitterGlowDisc);
+vrRoom.add(vrPedestal);
+
+// Subtle stage reference ring (desktop only)
 const pedestalRing = new THREE.Mesh(
   new THREE.RingGeometry(2.3, 2.36, 64),
   new THREE.MeshBasicMaterial({ color: 0x1b4332, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
@@ -78,26 +215,28 @@ scene.add(pedestalRing);
 
 // Selection highlight ring
 const selectRing = new THREE.Mesh(
-  new THREE.TorusGeometry(1.26, 0.06, 16, 48),
-  new THREE.MeshBasicMaterial({ color: 0xc05621 })
+  new THREE.TorusGeometry(1.26, 0.065, 18, 48),
+  new THREE.MeshBasicMaterial({ color: 0xf97316 })
 );
 selectRing.visible = false;
 scene.add(selectRing);
 
 // ---------- Shared Geometries & Materials ----------
-const sphereGeo = new THREE.SphereGeometry(1, 36, 26);
-const bondGeo = new THREE.CylinderGeometry(1, 1, 1, 14);
-const bondMat = new THREE.MeshStandardMaterial({ color: 0x7b8794, roughness: 0.42, metalness: 0.12 });
+const sphereGeo = new THREE.SphereGeometry(1, 40, 28);
+const bondGeo = new THREE.CylinderGeometry(1, 1, 1, 16);
+const bondMat = new THREE.MeshStandardMaterial({ color: 0x8b98a8, roughness: 0.30, metalness: 0.26 });
 const atomMaterials = new Map();
 
 function getAtomMaterial(elInfo) {
   if (!atomMaterials.has(elInfo.symbol)) {
     atomMaterials.set(
       elInfo.symbol,
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshPhysicalMaterial({
         color: elInfo.color,
-        roughness: 0.28,
-        metalness: 0.08
+        roughness: 0.22,
+        metalness: 0.06,
+        clearcoat: 0.45,
+        clearcoatRoughness: 0.18
       })
     );
   }
@@ -129,12 +268,64 @@ let reactStart = 0;
 let reactObjs = [];
 let labelAtom = null;
 let allMiniTags = [];
-const info = { title: '', text: '', detail: '' };
+let activeMolKey = 'water';
+let activeReactionKey = null;
+let targetXRScale = 0.28;
+let targetXRPos = new THREE.Vector3();
+let xrGrabController = null;
+const xrGrabOffset = new THREE.Vector3();
+const xrAtomSpriteCache = new Map();
+let xrAtomSprites = [];
+const info = { title: '', text: '', detail: '', formula: '', pills: [], badge: 'Tap an atom' };
 
 // ---------- Helpers ----------
 function clearAllMiniTags() {
   allMiniTags.forEach((t) => t.el.remove());
   allMiniTags = [];
+}
+
+function clearXRAtomSprites() {
+  xrAtomSprites.forEach(({ sprite }) => sprite.parent?.remove(sprite));
+  xrAtomSprites = [];
+}
+
+function getXRBadgeTexture(symbol, hexColor) {
+  const key = `${symbol}:${hexColor}`;
+  if (xrAtomSpriteCache.has(key)) return xrAtomSpriteCache.get(key);
+
+  const c = document.createElement('canvas');
+  c.width = 160;
+  c.height = 96;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, 160, 96);
+
+  g.fillStyle = 'rgba(15, 36, 27, 0.92)';
+  g.strokeStyle = '#34d399';
+  g.lineWidth = 4;
+  g.beginPath();
+  g.roundRect(6, 6, 148, 84, 24);
+  g.fill();
+  g.stroke();
+
+  g.fillStyle = hexColor || '#ffffff';
+  g.beginPath();
+  g.arc(38, 48, 13, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = 'rgba(255,255,255,0.45)';
+  g.lineWidth = 2;
+  g.stroke();
+
+  g.fillStyle = '#f8fafc';
+  g.font = 'bold 40px "Plus Jakarta Sans", system-ui, sans-serif';
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  g.fillText(symbol, 64, 50);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  xrAtomSpriteCache.set(key, tex);
+  return tex;
 }
 
 function clearWorld() {
@@ -144,6 +335,7 @@ function clearWorld() {
   selectRing.visible = false;
   labelEl.style.display = 'none';
   clearAllMiniTags();
+  clearXRAtomSprites();
 }
 
 function cancelReaction() {
@@ -207,8 +399,56 @@ function buildMoleculeFromDef(def, x = 0, y = 0) {
   updateLegend(atoms);
 }
 
+function fitWorldToXRZone(snapImmediate = false) {
+  if (!renderer.xr.isPresenting) return;
+  const isVR = renderer.xr.getSession()?.mode === 'immersive-vr';
+  const basePos = isVR ? VR_MOL_POS : AR_MOL_POS;
+  const maxAllowedRadius = isVR ? VR_MOL_MAX_RADIUS : AR_MOL_MAX_RADIUS;
+
+  let maxExtent = 1.6;
+  const box = new THREE.Box3();
+
+  if (reacting && activeReaction) {
+    activeReaction.reactants.forEach((r) => {
+      box.expandByPoint(new THREE.Vector3(...r.from));
+      box.expandByPoint(new THREE.Vector3(...r.to));
+    });
+    box.expandByScalar(1.35);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    maxExtent = Math.max(1.8, size.length() * 0.5);
+  } else if (parts.length > 0) {
+    parts.forEach((p) => {
+      const gx = p.group.position.x;
+      const gy = p.group.position.y;
+      const gz = p.group.position.z;
+      p.atoms.forEach((a) => {
+        const target = split ? a.userData.apart : a.userData.home;
+        const r = (a.userData.elInfo?.r || 0.45) * 1.15;
+        const pt = new THREE.Vector3(target.x + gx, target.y + gy, target.z + gz);
+        box.expandByPoint(pt.clone().addScalar(r));
+        box.expandByPoint(pt.clone().addScalar(-r));
+      });
+    });
+    const sphere = new THREE.Sphere();
+    box.getBoundingSphere(sphere);
+    maxExtent = Math.max(1.4, sphere.radius + sphere.center.length() * 0.35);
+  }
+
+  targetXRScale = THREE.MathUtils.clamp(maxAllowedRadius / maxExtent, 0.08, isVR ? 0.30 : 0.22);
+  targetXRPos.copy(basePos);
+
+  if (snapImmediate) {
+    world.scale.setScalar(targetXRScale);
+    if (!xrGrabController) world.position.copy(targetXRPos);
+  }
+}
+
 function fitCameraToWorld() {
-  if (renderer.xr.isPresenting) return;
+  if (renderer.xr.isPresenting) {
+    fitWorldToXRZone(false);
+    return;
+  }
   const box = new THREE.Box3().setFromObject(world);
   if (box.isEmpty()) return;
   const sphere = new THREE.Sphere();
@@ -221,25 +461,44 @@ function fitCameraToWorld() {
 
 function rebuildMiniTags() {
   clearAllMiniTags();
+  clearXRAtomSprites();
+  const inXR = renderer.xr.isPresenting;
   parts.forEach((p) => {
     p.atoms.forEach((atom) => {
       const span = document.createElement('span');
       span.className = 'mini-atom-tag';
       span.textContent = atom.userData.el;
-      span.style.display = showAllLabels ? 'block' : 'none';
+      span.style.display = showAllLabels && !inXR ? 'block' : 'none';
       allLabelsLayer.appendChild(span);
       allMiniTags.push({ atom, el: span });
+
+      const elInfo = atom.userData.elInfo;
+      const sprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: getXRBadgeTexture(elInfo.symbol, elInfo.hex),
+          transparent: true,
+          depthTest: false
+        })
+      );
+      sprite.scale.set(0.75, 0.45, 1);
+      sprite.position.set(0, 1.45, 0);
+      sprite.renderOrder = 20;
+      sprite.visible = inXR && showAllLabels;
+      atom.add(sprite);
+      xrAtomSprites.push({ atom, sprite });
     });
   });
 }
 
 function updateLegend(atoms) {
   const seen = new Set();
+  const legendEntries = [];
   legendRowEl.innerHTML = '';
   atoms.forEach((a) => {
     const infoEl = a.userData.elInfo;
     if (seen.has(infoEl.symbol)) return;
     seen.add(infoEl.symbol);
+    legendEntries.push(infoEl);
     const chip = document.createElement('span');
     chip.className = 'legend-item';
     const dot = document.createElement('span');
@@ -248,6 +507,7 @@ function updateLegend(atoms) {
     chip.append(dot, `${infoEl.symbol} · ${infoEl.name}`);
     legendRowEl.appendChild(chip);
   });
+  drawLegendPanel(legendEntries);
 }
 
 // ---------- Info & HUD Synchronization ----------
@@ -264,6 +524,8 @@ function setMetaPills(pills) {
 function setInfo(title, text, formula = '', pills = []) {
   info.title = title;
   info.text = text;
+  info.formula = formula;
+  info.pills = pills.filter(Boolean);
   titleEl.textContent = title;
   descEl.textContent = text;
   hudTitleEl.textContent = title;
@@ -279,26 +541,47 @@ function setInfo(title, text, formula = '', pills = []) {
 
 function setDetail(text, badge = 'No atom selected') {
   info.detail = text;
+  info.badge = badge;
   detailEl.textContent = text;
   atomBadgeEl.textContent = badge;
   drawInfo();
 }
 
-// ---------- In-Headset 3D Info Canvas ----------
+// ---------- In-Headset 3D Inspector & Legend Panels ----------
 const infoCanvas = document.createElement('canvas');
-infoCanvas.width = 1024;
-infoCanvas.height = 512;
+infoCanvas.width = 1080;
+infoCanvas.height = 880;
 const infoCtx = infoCanvas.getContext('2d');
 const infoTex = new THREE.CanvasTexture(infoCanvas);
+infoTex.colorSpace = THREE.SRGBColorSpace;
+infoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
 const infoPanel = new THREE.Mesh(
-  new THREE.PlaneGeometry(2.6, 1.3),
+  new THREE.PlaneGeometry(1.08, 0.88),
   new THREE.MeshBasicMaterial({ map: infoTex, transparent: true })
 );
-infoPanel.position.set(0, 0.78, 0);
+infoPanel.position.set(1.22, 1.42, -1.96);
+infoPanel.rotation.y = -0.50;
 ui.add(infoPanel);
 
+const legendCanvas = document.createElement('canvas');
+legendCanvas.width = 860;
+legendCanvas.height = 780;
+const legendCtx = legendCanvas.getContext('2d');
+const legendTex = new THREE.CanvasTexture(legendCanvas);
+legendTex.colorSpace = THREE.SRGBColorSpace;
+legendTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+const legendPanel = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.86, 0.78),
+  new THREE.MeshBasicMaterial({ map: legendTex, transparent: true })
+);
+legendPanel.position.set(-1.18, 1.42, -1.96);
+legendPanel.rotation.y = 0.50;
+ui.add(legendPanel);
+
 function wrapLines(g, text, maxW) {
-  const words = text.split(' ');
+  const words = (text || '').split(' ');
   const lines = [];
   let line = '';
   words.forEach((w) => {
@@ -316,35 +599,197 @@ function wrapLines(g, text, maxW) {
 
 function drawInfo() {
   const g = infoCtx;
-  g.clearRect(0, 0, 1024, 512);
-  g.fillStyle = 'rgba(255,255,255,0.96)';
+  const W = infoCanvas.width;
+  const H = infoCanvas.height;
+  g.clearRect(0, 0, W, H);
+
+  // Outer card
+  g.fillStyle = 'rgba(248, 247, 242, 0.97)';
   g.beginPath();
-  g.roundRect(0, 0, 1024, 512, 40);
+  g.roundRect(8, 8, W - 16, H - 16, 40);
+  g.fill();
+
+  g.strokeStyle = 'rgba(27, 67, 50, 0.25)';
+  g.lineWidth = 6;
+  g.stroke();
+
+  // Header bar
+  g.fillStyle = '#1B4332';
+  g.beginPath();
+  g.roundRect(8, 8, W - 16, 128, [40, 40, 0, 0]);
   g.fill();
 
   g.textAlign = 'left';
-  g.textBaseline = 'top';
-  g.fillStyle = '#1B4332';
-  g.font = 'bold 54px system-ui';
-  g.fillText(info.title, 40, 36);
+  g.textBaseline = 'middle';
+  g.fillStyle = '#E3F1EA';
+  g.font = 'bold 24px "Plus Jakarta Sans", system-ui, sans-serif';
+  g.fillText('MOLECULE & ATOM INSPECTOR', 48, 44);
 
+  g.fillStyle = '#ffffff';
+  g.font = 'bold 46px "Plus Jakarta Sans", system-ui, sans-serif';
+  const titleText = info.title.length > 26 ? `${info.title.slice(0, 25)}…` : info.title;
+  g.fillText(titleText, 48, 94);
+
+  // Formula pill on header right
+  if (info.formula) {
+    g.font = 'bold 30px "JetBrains Mono", monospace';
+    const fw = Math.min(280, g.measureText(info.formula).width + 44);
+    g.fillStyle = 'rgba(227, 241, 234, 0.18)';
+    g.beginPath();
+    g.roundRect(W - fw - 44, 56, fw, 52, 26);
+    g.fill();
+    g.fillStyle = '#6EE7B7';
+    g.textAlign = 'center';
+    g.fillText(info.formula, W - fw / 2 - 44, 83);
+  }
+
+  // Meta pills
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  let px = 48;
+  const py = 178;
+  info.pills.slice(0, 3).forEach((pill) => {
+    g.font = 'bold 24px "Plus Jakarta Sans", system-ui, sans-serif';
+    const pw = g.measureText(pill).width + 36;
+    if (px + pw > W - 40) return;
+    g.fillStyle = '#E3F1EA';
+    g.beginPath();
+    g.roundRect(px, py - 22, pw, 44, 22);
+    g.fill();
+    g.fillStyle = '#1B4332';
+    g.fillText(pill, px + 18, py);
+    px += pw + 14;
+  });
+
+  // Molecule description
+  g.textBaseline = 'top';
   g.fillStyle = '#334155';
-  g.font = '32px system-ui';
-  let y = 118;
-  wrapLines(g, info.text, 944).slice(0, 4).forEach((l) => {
-    g.fillText(l, 40, y);
+  g.font = '32px "Plus Jakarta Sans", system-ui, sans-serif';
+  let y = 232;
+  wrapLines(g, info.text, W - 96).slice(0, 5).forEach((l) => {
+    g.fillText(l, 48, y);
     y += 44;
   });
 
+  // Atom Inspector sub-card
+  const boxY = 500;
+  g.fillStyle = '#FDF0E8';
+  g.beginPath();
+  g.roundRect(40, boxY, W - 80, H - boxY - 40, 28);
+  g.fill();
+  g.strokeStyle = 'rgba(192, 86, 33, 0.28)';
+  g.lineWidth = 4;
+  g.stroke();
+
+  g.fillStyle = '#122D22';
+  g.font = 'bold 30px "Plus Jakarta Sans", system-ui, sans-serif';
+  g.fillText('Atom Inspector', 72, boxY + 34);
+
+  // Atom badge
+  const badgeText = info.badge || 'Tap an atom';
+  g.font = 'bold 24px "JetBrains Mono", monospace';
+  const bw = Math.min(340, g.measureText(badgeText).width + 36);
   g.fillStyle = '#C05621';
-  g.font = 'bold 30px system-ui';
-  y += 18;
-  wrapLines(g, info.detail, 944).slice(0, 3).forEach((l) => {
-    g.fillText(l, 40, y);
-    y += 40;
+  g.beginPath();
+  g.roundRect(W - bw - 72, boxY + 26, bw, 46, 23);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(badgeText, W - bw / 2 - 72, boxY + 50);
+
+  g.textAlign = 'left';
+  g.textBaseline = 'top';
+  g.fillStyle = '#7C2D12';
+  g.font = '30px "Plus Jakarta Sans", system-ui, sans-serif';
+  let dy = boxY + 98;
+  wrapLines(g, info.detail, W - 144).slice(0, 4).forEach((l) => {
+    g.fillText(l, 72, dy);
+    dy += 42;
   });
 
   infoTex.needsUpdate = true;
+}
+
+let lastLegendEntries = [];
+function drawLegendPanel(entries = lastLegendEntries) {
+  lastLegendEntries = entries;
+  const g = legendCtx;
+  const W = legendCanvas.width;
+  const H = legendCanvas.height;
+  g.clearRect(0, 0, W, H);
+
+  g.fillStyle = 'rgba(15, 36, 27, 0.94)';
+  g.beginPath();
+  g.roundRect(8, 8, W - 16, H - 16, 40);
+  g.fill();
+  g.strokeStyle = 'rgba(110, 231, 183, 0.28)';
+  g.lineWidth = 5;
+  g.stroke();
+
+  g.textAlign = 'left';
+  g.textBaseline = 'top';
+  g.fillStyle = '#6EE7B7';
+  g.font = 'bold 26px "Plus Jakarta Sans", system-ui, sans-serif';
+  g.fillText('CPK ELEMENT LEGEND', 46, 44);
+
+  let y = 102;
+  entries.slice(0, 5).forEach((el) => {
+    g.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    g.beginPath();
+    g.roundRect(44, y, W - 88, 66, 20);
+    g.fill();
+
+    g.fillStyle = el.hex;
+    g.beginPath();
+    g.arc(88, y + 33, 18, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.45)';
+    g.lineWidth = 2.5;
+    g.stroke();
+
+    g.fillStyle = '#F8FAFC';
+    g.font = 'bold 30px "Plus Jakarta Sans", system-ui, sans-serif';
+    g.textBaseline = 'middle';
+    g.fillText(`${el.symbol} · ${el.name}`, 126, y + 34);
+
+    g.fillStyle = '#94A3B8';
+    g.font = '24px "JetBrains Mono", monospace';
+    g.textAlign = 'right';
+    g.fillText(`#${el.atomicNumber} · ${el.electrons}e⁻`, W - 68, y + 34);
+    g.textAlign = 'left';
+    g.textBaseline = 'top';
+    y += 78;
+  });
+
+  // Controls guide section at bottom
+  const guideY = 515;
+  g.fillStyle = 'rgba(45, 106, 79, 0.35)';
+  g.beginPath();
+  g.roundRect(44, guideY, W - 88, H - guideY - 40, 26);
+  g.fill();
+
+  g.fillStyle = '#A7F3D0';
+  g.font = 'bold 24px "Plus Jakarta Sans", system-ui, sans-serif';
+  g.fillText('VR CONTROLLER GUIDE', 72, guideY + 26);
+
+  const tips = [
+    ['Trigger', 'Click console buttons or inspect atoms'],
+    ['Thumbstick', 'Rotate molecule smoothly 360°'],
+    ['Grip', 'Grab & move molecule closer']
+  ];
+  let ty = guideY + 72;
+  tips.forEach(([key, desc]) => {
+    g.fillStyle = '#F97316';
+    g.font = 'bold 24px "JetBrains Mono", monospace';
+    g.fillText(key, 72, ty);
+    g.fillStyle = '#E2E8F0';
+    g.font = '24px "Plus Jakarta Sans", system-ui, sans-serif';
+    g.fillText(desc, 250, ty);
+    ty += 46;
+  });
+
+  legendTex.needsUpdate = true;
 }
 
 // ---------- Reactions ----------
