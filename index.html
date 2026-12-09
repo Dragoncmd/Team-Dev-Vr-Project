@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Molecule Lab — Interactive 3D, VR &amp; AR Chemistry Website</title>
+  <meta name="description" content="Explore molecules at life size in 3D, VR, and AR. Rotate atoms, inspect valence electrons, split covalent bonds, watch chemical reactions, and fetch live PubChem 3D structures.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+            <circle cx="5" cy="7" r="2.2"/>
+            <circle cx="19" cy="7" r="2.2"/>
+            <circle cx="12" cy="20" r="2.2"/>
+            <line x1="9.6" y1="10.4" x2="6.8" y2="8.4"/>
+            <line x1="14.4" y1="10.4" x2="17.2" y2="8.4"/>
+            <line x1="12" y1="15" x2="12" y2="17.8"/>
+          </svg>
+        </span>
+        <span>Molecule Lab</span>
+        <span class="brand-badge">WebXR 3D/AR</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#lab">3D Workbench</a>
+        <a href="#molecules">Molecules</a>
+        <a href="#guide">VR &amp; AR Guide</a>
+        <a href="#about">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="nav-fullscreen" class="btn btn-ghost btn-sm" type="button">Fullscreen Lab</button>
+        <a href="#lab" class="btn btn-primary btn-sm">Open Viewer</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          Browser-Based 3D &amp; WebXR Chemistry Studio
+        </div>
+        <h1>Visualize chemistry in <span>life-size 3D, VR &amp; AR</span></h1>
+        <p class="hero-lead">
+          Rotate molecules with touch or mouse, click any atom to inspect valence electrons, split bonds apart, watch balanced reactions unfold, and pull live 3D conformers straight from PubChem.
+        </p>
+        <div class="hero-cta">
+          <a href="#lab" class="btn btn-forest">Explore Interactive Lab</a>
+          <a href="#molecules" class="btn btn-ghost">Browse Molecule Library</a>
+        </div>
+      </div>
+
+      <div class="hero-highlights" aria-label="Platform capabilities">
+        <div class="stat-card">
+          <div class="stat-value">6 + ∞</div>
+          <div class="stat-label">Curated models plus live PubChem 3D search</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">3 Rxns</div>
+          <div class="stat-label">Animated balanced synthesis &amp; combustion</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">1–3×</div>
+          <div class="stat-label">Single, double &amp; triple covalent bond rendering</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">WebXR</div>
+          <div class="stat-label">Instant phone AR &amp; headset VR passthrough</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Interactive 3D Lab Workbench -->
+  <section id="lab" class="lab-section">
+    <div class="container workbench">
+      <!-- 3D Viewport Stage -->
+      <div id="stage" class="stage-card theme-studio" aria-label="Interactive 3D molecule viewer">
+        <div class="stage-hud-top">
+          <div class="hud-pill-group">
+            <div class="hud-badge">
+              <span id="hud-title">Water (H₂O)</span>
+              <span id="hud-formula" class="formula">H₂O</span>
+            </div>
+          </div>
+
+          <div class="hud-pill-group">
+            <button type="button" class="hud-btn active" data-stage-theme="studio" title="Studio light backdrop">Studio</button>
+            <button type="button" class="hud-btn" data-stage-theme="dark" title="Deep space dark backdrop">Space</button>
+            <button type="button" class="hud-btn" data-stage-theme="grid" title="Lab grid backdrop">Grid</button>
+            <button id="toggle-labels" type="button" class="hud-btn" title="Toggle element symbols on all atoms">All Labels</button>
+            <button id="toggle-fullscreen" type="button" class="hud-btn" title="Toggle fullscreen">⛶</button>
+          </div>
+        </div>
+
+        <div id="reaction-banner" class="reaction-banner" role="status" aria-live="polite">
+          <span id="reaction-banner-text">2H₂ + O₂ → 2H₂O</span>
+          <div class="reaction-progress">
+            <div id="reaction-progress-bar" class="reaction-progress-bar"></div>
+          </div>
+        </div>
+
+        <div id="all-labels-layer" class="floating-labels-layer"></div>
+        <div id="label"></div>
+
+        <div class="stage-hud-bottom">
+          <div class="hud-dock">
+            <button id="split" type="button" class="dock-btn"><span>✂️</span> Split Bonds</button>
+            <button id="toggle-rotate" type="button" class="dock-btn"><span>🔄</span> Auto-Rotate</button>
+            <button id="reset-cam" type="button" class="dock-btn"><span>🎯</span> Reset View</button>
+          </div>
+          <div id="xrbar"></div>
+        </div>
+      </div>
+
+      <!-- Inspector & Controls Sidebar -->
+      <aside class="inspector-panel" aria-label="Molecule controls and atom inspector">
+        <div class="panel-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="molecules" role="tab">Molecules</button>
+          <button type="button" class="tab-btn" data-tab="reactions" role="tab">Reactions</button>
+          <button type="button" class="tab-btn" data-tab="pubchem" role="tab">PubChem 3D</button>
+        </div>
+
+        <div class="panel-body">
+          <!-- Tab 1: Curated Molecules -->
+          <div id="tab-molecules" class="tab-pane active">
+            <div>
+              <p class="section-kicker">Curated 3D Structures</p>
+              <div class="mol-grid">
+                <button type="button" class="mol-btn active" data-mol="water">
+                  <span class="mol-btn-name">Water</span>
+                  <span class="mol-btn-formula">H₂O · Bent</span>
+                </button>
+                <button type="button" class="mol-btn" data-mol="methane">
+                  <span class="mol-btn-name">Methane</span>
+                  <span class="mol-btn-formula">CH₄ · Tetrahedral</span>
+                </button>
+                <button type="button" class="mol-btn" data-mol="ammonia">
+                  <span class="mol-btn-name">Ammonia</span>
+                  <span class="mol-btn-formula">NH₃ · Pyramidal</span>
+                </button>
+                <button type="button" class="mol-btn" data-mol="co2">
+                  <span class="mol-btn-name">Carbon Dioxide</span>
+                  <span class="mol-btn-formula">CO₂ · Linear</span>
+                </button>
+                <button type="button" class="mol-btn" data-mol="ethene">
+                  <span class="mol-btn-name">Ethene</span>
+                  <span class="mol-btn-formula">C₂H₄ · Planar</span>
+                </button>
+                <button type="button" class="mol-btn" data-mol="ethanol">
+                  <span class="mol-btn-name">Ethanol</span>
+                  <span class="mol-btn-formula">C₂H₅OH · Alcohol</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Reactions -->
+          <div id="tab-reactions" class="tab-pane">
+            <div>
+              <p class="section-kicker">Animated Chemical Reactions</p>
+              <div class="reaction-list">
+                <button type="button" class="reaction-card-btn" data-rxn="water_synthesis">
+                  <span class="rxn-eq">2H₂ + O₂ → 2H₂O</span>
+                  <span class="rxn-name">Water Synthesis — Watch H₂ and O₂ re-form into two water molecules</span>
+                </button>
+                <button type="button" class="reaction-card-btn" data-rxn="ammonia_synthesis">
+                  <span class="rxn-eq">N₂ + 3H₂ → 2NH₃</span>
+                  <span class="rxn-name">Haber Process — Break triple-bonded N₂ to form ammonia</span>
+                </button>
+                <button type="button" class="reaction-card-btn" data-rxn="methane_combustion">
+                  <span class="rxn-eq">CH₄ + 2O₂ → CO₂ + 2H₂O</span>
+                  <span class="rxn-name">Methane Combustion — Complete oxidation of methane</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Live PubChem 3D Search -->
+          <div id="tab-pubchem" class="tab-pane">
+            <div>
+              <p class="section-kicker">Load Any Compound via PubChem</p>
+              <form id="pubchem-form" class="pubchem-form">
+                <input id="pubchem-input" class="pubchem-input" type="text" placeholder="e.g. caffeine, aspirin, benzene" aria-label="Compound name">
+                <button type="submit" class="btn btn-forest btn-sm">Load</button>
+              </form>
+            </div>
+            <div>
+              <p class="section-kicker">Quick Examples</p>
+              <div class="quick-chips">
+                <button type="button" class="chip-btn" data-pubchem="benzene">Benzene</button>
+                <button type="button" class="chip-btn" data-pubchem="caffeine">Caffeine</button>
+                <button type="button" class="chip-btn" data-pubchem="aspirin">Aspirin</button>
+                <button type="button" class="chip-btn" data-pubchem="acetone">Acetone</button>
+                <button type="button" class="chip-btn" data-pubchem="glucose">Glucose</button>
+              </div>
+            </div>
+            <div id="pubchem-status" class="pubchem-status" role="status" aria-live="polite">
+              Fetches live 3D conformer data directly from PubChem PUG REST.
+            </div>
+          </div>
+
+          <!-- Persistent Molecule Summary Card -->
+          <div class="info-card">
+            <h2 id="title">Water (H₂O)</h2>
+            <div id="meta-row" class="meta-row"></div>
+            <p id="desc"></p>
+          </div>
+
+          <!-- Persistent Atom Inspector -->
+          <div class="atom-inspector">
+            <div class="atom-inspector-head">
+              <strong style="font-size: 0.85rem; color: var(--forest-deep);">Atom Inspector</strong>
+              <span id="atom-badge" class="atom-badge">Tap an atom</span>
+            </div>
+            <p id="detail"></p>
+          </div>
+
+          <!-- Element Color Legend -->
+          <div>
+            <p class="section-kicker">Elements Present (CPK Colors)</p>
+            <div id="legend-row" class="legend-row"></div>
+          </div>
+
+          <p class="hint">
+            Desktop: drag to orbit, scroll to zoom, click an atom to inspect. VR/AR: aim a controller ray and pull the trigger on atoms or floating 3D menu buttons.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Curated Molecule Library Cards -->
+  <section id="molecules" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Molecule Library</h2>
+        <p>Jump straight into classic molecular geometries—from bent polar water and tetrahedral methane to double-bonded ethene and ethanol.</p>
+      </div>
+
+      <div class="card-grid-3">
+        <article class="feature-card">
+          <h3>Water (H₂O)</h3>
+          <p>A polar bent molecule (104.5°) whose oxygen lone pairs give rise to hydrogen bonding and life-supporting solvent behavior.</p>
+          <div class="catalog-footer">
+            <span class="catalog-tag">Bent · 104.5°</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="water">Load in 3D Lab</button>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <h3>Methane (CH₄)</h3>
+          <p>The simplest hydrocarbon. Four identical C–H bonds point toward the corners of a regular tetrahedron at 109.5°.</p>
+          <div class="catalog-footer">
+            <span class="catalog-tag">Tetrahedral · 109.5°</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="methane">Load in 3D Lab</button>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <h3>Ammonia (NH₃)</h3>
+          <p>One unshared electron pair on nitrogen pushes three hydrogens downward into a trigonal pyramid (107°).</p>
+          <div class="catalog-footer">
+            <span class="catalog-tag">Pyramidal · 107°</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="ammonia">Load in 3D Lab</button>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <h3>Carbon Dioxide (CO₂)</h3>
+          <p>Two symmetric C=O double bonds align at 180°, canceling each side's pull so the overall molecule stays nonpolar.</p>
+          <div class="catalog-footer">
+            <span class="catalog-tag">Linear · Double Bonds</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="co2">Load in 3D Lab</button>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <h3>Ethene (C₂H₄)</h3>
+          <p>A flat alkene locked by a carbon–carbon double bond, illustrating sp² trigonal planar geometry at 120°.</p>
+          <div class="catalog-footer">
+            <span class="catalog-tag">Planar · C=C</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="ethene">Load in 3D Lab</button>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <h3>Ethanol (C₂H₅OH)</h3>
+          <p>Combines a hydrophobic carbon backbone with a polar –OH hydroxyl group—ideal for exploring functional groups in 3D.</p>
+          <div class="catalog-footer">
+            <span class="catalog-tag">9 Atoms · Functional Group</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="ethanol">Load in 3D Lab</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- VR & AR Guide -->
+  <section id="guide" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Works on Desktop, Phone AR &amp; VR Headsets</h2>
+        <p>Built with standard WebXR and Three.js—no app store download required. Open the page over HTTPS or localhost on a compatible device.</p>
+      </div>
+
+      <div class="card-grid-3">
+        <article class="feature-card">
+          <div class="card-icon">🖱️</div>
+          <h3>Desktop &amp; Trackpad</h3>
+          <p>Drag anywhere on the stage to orbit around the molecule, scroll to zoom in on bond angles, and click atoms to highlight and inspect valence electrons.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="card-icon">📱</div>
+          <h3>Mobile &amp; Passthrough AR</h3>
+          <p>Tap <strong>START AR</strong> on an ARCore phone or mixed-reality headset to place the molecule at life size above your desk and walk around it.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="card-icon">🥽</div>
+          <h3>Immersive VR Lab</h3>
+          <p>Click <strong>ENTER VR</strong> to step inside a floating chemistry workspace with controller laser pointers, a 3D info panel, and interactive action buttons.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>About Team Dev Molecule Lab</h2>
+        <p>
+          Designed so students can intuitively grasp molecular geometry, bond polarity, valence electrons, and balanced chemical reactions without expensive lab equipment—powered by open PubChem 3D structural data and browser-native WebGL/WebXR.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">Molecule Lab · Team Dev VR Project</div>
+        <small>Built with Three.js, WebXR, and PubChem 3D PUG REST.</small>
+      </div>
+      <div class="footer-links">
+        <a href="#top">Top</a>
+        <a href="#lab">3D Workbench</a>
+        <a href="#molecules">Molecules</a>
+        <a href="#guide">VR &amp; AR Guide</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/lab.js"></script>
+</body>
+</html>
