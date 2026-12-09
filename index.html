@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Molecule Lab — Interactive 3D, VR &amp; AR Chemistry Website</title>
-  <meta name="description" content="Explore molecules at life size in 3D, VR, and AR. Rotate atoms, inspect valence electrons, split covalent bonds, watch chemical reactions, and fetch live PubChem 3D structures.">
+  <title>SciVR Lab — Interactive 3D &amp; VR Chemistry &amp; Physics Website</title>
+  <meta name="description" content="VR-first interactive chemistry and physics laboratory for students. Grab molecules, inspect Bohr electron shells, trigger chemical reactions, and experiment with pendulums, projectiles, and planetary orbits in WebXR.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -26,20 +26,20 @@
             <line x1="12" y1="15" x2="12" y2="17.8"/>
           </svg>
         </span>
-        <span>Molecule Lab</span>
-        <span class="brand-badge">WebXR 3D/AR</span>
+        <span>SciVR Lab</span>
+        <span class="brand-badge">VR Chem &amp; Physics</span>
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#lab">3D Workbench</a>
-        <a href="#molecules">Molecules</a>
-        <a href="#guide">VR &amp; AR Guide</a>
+        <a href="#lab">VR Workbench</a>
+        <a href="#molecules">Specialized Labs</a>
+        <a href="#guide">VR Controls</a>
         <a href="#about">About</a>
       </nav>
 
       <div class="nav-actions">
         <button id="nav-fullscreen" class="btn btn-ghost btn-sm" type="button">Fullscreen Lab</button>
-        <a href="#lab" class="btn btn-primary btn-sm">Open Viewer</a>
+        <a href="#lab" class="btn btn-primary btn-sm">Enter Lab</a>
       </div>
     </div>
   </header>
@@ -50,44 +50,45 @@
       <div>
         <div class="eyebrow">
           <span class="eyebrow-dot"></span>
-          Browser-Based 3D &amp; WebXR Chemistry Studio
+          Built for Student VR Headsets, AR &amp; Desktop 3D
         </div>
-        <h1>Visualize chemistry in <span>life-size 3D, VR &amp; AR</span></h1>
+        <h1>Interactive <span>Chemistry &amp; Physics Labs</span> in Virtual Reality</h1>
         <p class="hero-lead">
-          Rotate molecules with touch or mouse, click any atom to inspect valence electrons, split bonds apart, watch balanced reactions unfold, and pull live 3D conformers straight from PubChem.
+          Step into a grounded WebXR science lab. Grab molecules with VR controllers, inspect Bohr electron shells, watch balanced reactions, and run live pendulum, projectile, and orbital mechanics experiments.
         </p>
         <div class="hero-cta">
-          <a href="#lab" class="btn btn-forest">Explore Interactive Lab</a>
-          <a href="#molecules" class="btn btn-ghost">Browse Molecule Library</a>
+          <a href="#lab" class="btn btn-forest">Launch Interactive Workbench</a>
+          <a href="#guide" class="btn btn-ghost">VR Headset Controls</a>
+          <span id="vr-compat-badge" class="vr-compat-pill">Initializing 3D Lab...</span>
         </div>
       </div>
 
       <div class="hero-highlights" aria-label="Platform capabilities">
         <div class="stat-card">
-          <div class="stat-value">6 + ∞</div>
-          <div class="stat-label">Curated models plus live PubChem 3D search</div>
+          <div class="stat-value">Chem + Phy</div>
+          <div class="stat-label">Molecules, Bohr shells, reactions &amp; mechanics</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">3 Rxns</div>
-          <div class="stat-label">Animated balanced synthesis &amp; combustion</div>
+          <div class="stat-value">6DoF VR</div>
+          <div class="stat-label">Controller models, laser rays, grab &amp; haptics</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">1–3×</div>
-          <div class="stat-label">Single, double &amp; triple covalent bond rendering</div>
+          <div class="stat-value">PubChem</div>
+          <div class="stat-label">Search and load any 3D compound structure</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">WebXR</div>
-          <div class="stat-label">Instant phone AR &amp; headset VR passthrough</div>
+          <div class="stat-value">Quest / PC</div>
+          <div class="stat-label">Runs directly in headset browser via WebXR</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Main Interactive 3D Lab Workbench -->
+  <!-- Main Interactive 3D & VR Lab Workbench -->
   <section id="lab" class="lab-section">
     <div class="container workbench">
       <!-- 3D Viewport Stage -->
-      <div id="stage" class="stage-card theme-studio" aria-label="Interactive 3D molecule viewer">
+      <div id="stage" class="stage-card theme-studio" aria-label="Interactive 3D and VR laboratory stage">
         <div class="stage-hud-top">
           <div class="hud-pill-group">
             <div class="hud-badge">
@@ -101,6 +102,7 @@
             <button type="button" class="hud-btn" data-stage-theme="dark" title="Deep space dark backdrop">Space</button>
             <button type="button" class="hud-btn" data-stage-theme="grid" title="Lab grid backdrop">Grid</button>
             <button id="toggle-labels" type="button" class="hud-btn" title="Toggle element symbols on all atoms">All Labels</button>
+            <button id="toggle-vr-preview" type="button" class="hud-btn" title="Preview VR lab room & floating 3D console on desktop">VR Room</button>
             <button id="toggle-fullscreen" type="button" class="hud-btn" title="Toggle fullscreen">⛶</button>
           </div>
         </div>
@@ -125,19 +127,20 @@
         </div>
       </div>
 
-      <!-- Inspector & Controls Sidebar -->
-      <aside class="inspector-panel" aria-label="Molecule controls and atom inspector">
+      <!-- Inspector & Specialized Labs Sidebar -->
+      <aside class="inspector-panel" aria-label="Chemistry and Physics lab controls">
         <div class="panel-tabs" role="tablist">
           <button type="button" class="tab-btn active" data-tab="molecules" role="tab">Molecules</button>
-          <button type="button" class="tab-btn" data-tab="reactions" role="tab">Reactions</button>
-          <button type="button" class="tab-btn" data-tab="pubchem" role="tab">PubChem 3D</button>
+          <button type="button" class="tab-btn" data-tab="chemlabs" role="tab">Chem &amp; Bohr</button>
+          <button type="button" class="tab-btn" data-tab="physics" role="tab">Physics</button>
+          <button type="button" class="tab-btn" data-tab="pubchem" role="tab">PubChem</button>
         </div>
 
         <div class="panel-body">
           <!-- Tab 1: Curated Molecules -->
           <div id="tab-molecules" class="tab-pane active">
             <div>
-              <p class="section-kicker">Curated 3D Structures</p>
+              <p class="section-kicker">Molecular Geometry (VSEPR)</p>
               <div class="mol-grid">
                 <button type="button" class="mol-btn active" data-mol="water">
                   <span class="mol-btn-name">Water</span>
@@ -167,28 +170,81 @@
             </div>
           </div>
 
-          <!-- Tab 2: Reactions -->
-          <div id="tab-reactions" class="tab-pane">
+          <!-- Tab 2: Chemical Reactions & Bohr Atom Shells -->
+          <div id="tab-chemlabs" class="tab-pane">
             <div>
               <p class="section-kicker">Animated Chemical Reactions</p>
               <div class="reaction-list">
                 <button type="button" class="reaction-card-btn" data-rxn="water_synthesis">
                   <span class="rxn-eq">2H₂ + O₂ → 2H₂O</span>
-                  <span class="rxn-name">Water Synthesis — Watch H₂ and O₂ re-form into two water molecules</span>
+                  <span class="rxn-name">Water Synthesis</span>
                 </button>
                 <button type="button" class="reaction-card-btn" data-rxn="ammonia_synthesis">
                   <span class="rxn-eq">N₂ + 3H₂ → 2NH₃</span>
-                  <span class="rxn-name">Haber Process — Break triple-bonded N₂ to form ammonia</span>
+                  <span class="rxn-name">Haber Ammonia Synthesis</span>
                 </button>
                 <button type="button" class="reaction-card-btn" data-rxn="methane_combustion">
                   <span class="rxn-eq">CH₄ + 2O₂ → CO₂ + 2H₂O</span>
-                  <span class="rxn-name">Methane Combustion — Complete oxidation of methane</span>
+                  <span class="rxn-name">Methane Combustion</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <p class="section-kicker">3D Bohr Atomic Shell Lab</p>
+              <div class="bohr-grid">
+                <button type="button" class="mol-btn" data-bohr="H">
+                  <span class="mol-btn-name">Hydrogen</span>
+                  <span class="mol-btn-formula">1e⁻ · K1</span>
+                </button>
+                <button type="button" class="mol-btn" data-bohr="C">
+                  <span class="mol-btn-name">Carbon</span>
+                  <span class="mol-btn-formula">6e⁻ · 2,4</span>
+                </button>
+                <button type="button" class="mol-btn" data-bohr="N">
+                  <span class="mol-btn-name">Nitrogen</span>
+                  <span class="mol-btn-formula">7e⁻ · 2,5</span>
+                </button>
+                <button type="button" class="mol-btn" data-bohr="O">
+                  <span class="mol-btn-name">Oxygen</span>
+                  <span class="mol-btn-formula">8e⁻ · 2,6</span>
+                </button>
+                <button type="button" class="mol-btn" data-bohr="Na">
+                  <span class="mol-btn-name">Sodium</span>
+                  <span class="mol-btn-formula">11e⁻ · 2,8,1</span>
+                </button>
+                <button type="button" class="mol-btn" data-bohr="Cl">
+                  <span class="mol-btn-name">Chlorine</span>
+                  <span class="mol-btn-formula">17e⁻ · 2,8,7</span>
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Tab 3: Live PubChem 3D Search -->
+          <!-- Tab 3: Specialized 3D Physics Labs -->
+          <div id="tab-physics" class="tab-pane">
+            <div>
+              <p class="section-kicker">Interactive 3D Physics Labs</p>
+              <div class="reaction-list">
+                <button type="button" class="physics-btn" data-physics="pendulum">
+                  <span class="phys-eq">T = 2π√(L/g) · Simple Pendulum</span>
+                  <span class="phys-desc">Compare Earth, Moon &amp; Mars gravity and string length</span>
+                </button>
+                <button type="button" class="physics-btn" data-physics="projectile">
+                  <span class="phys-eq">R = v₀²sin(2θ)/g · Projectile Motion</span>
+                  <span class="phys-desc">Launch 3D trajectories at 30°, 45°, or 60°</span>
+                </button>
+                <button type="button" class="physics-btn" data-physics="orbits">
+                  <span class="phys-eq">T² ∝ a³ · Planetary Orbits</span>
+                  <span class="phys-desc">Explore Kepler's Third Law across the inner Solar System</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="physics-subcontrols"></div>
+          </div>
+
+          <!-- Tab 4: Live PubChem 3D Search -->
           <div id="tab-pubchem" class="tab-pane">
             <div>
               <p class="section-kicker">Load Any Compound via PubChem</p>
@@ -212,127 +268,127 @@
             </div>
           </div>
 
-          <!-- Persistent Molecule Summary Card -->
+          <!-- Persistent Experiment Summary Card -->
           <div class="info-card">
             <h2 id="title">Water (H₂O)</h2>
             <div id="meta-row" class="meta-row"></div>
             <p id="desc"></p>
           </div>
 
-          <!-- Persistent Atom Inspector -->
+          <!-- Persistent Live Inspector / Telemetry -->
           <div class="atom-inspector">
             <div class="atom-inspector-head">
-              <strong style="font-size: 0.85rem; color: var(--forest-deep);">Atom Inspector</strong>
+              <strong style="font-size: 0.85rem; color: var(--forest-deep);">Lab Inspector</strong>
               <span id="atom-badge" class="atom-badge">Tap an atom</span>
             </div>
             <p id="detail"></p>
           </div>
 
           <!-- Element Color Legend -->
-          <div>
+          <div id="legend-section">
             <p class="section-kicker">Elements Present (CPK Colors)</p>
             <div id="legend-row" class="legend-row"></div>
           </div>
 
           <p class="hint">
-            Desktop: drag to orbit, scroll to zoom, click an atom to inspect. VR/AR: aim a controller ray and pull the trigger on atoms or floating 3D menu buttons.
+            Desktop: drag to orbit, scroll to zoom, click any object. VR Headset: Trigger clicks buttons/atoms, Grip grabs &amp; moves the experiment, Thumbsticks rotate &amp; scale.
           </p>
         </div>
       </aside>
     </div>
   </section>
 
-  <!-- Curated Molecule Library Cards -->
+  <!-- Specialized Chemistry & Physics Labs Directory -->
   <section id="molecules" class="section section-alt">
     <div class="container">
       <div class="section-header">
-        <h2>Molecule Library</h2>
-        <p>Jump straight into classic molecular geometries—from bent polar water and tetrahedral methane to double-bonded ethene and ethanol.</p>
+        <h2>Specialized Chemistry &amp; Physics Labs</h2>
+        <p>Designed for classroom demonstrations and self-paced student exploration—every lab runs both on desktop and inside a VR headset.</p>
       </div>
 
       <div class="card-grid-3">
         <article class="feature-card">
-          <h3>Water (H₂O)</h3>
-          <p>A polar bent molecule (104.5°) whose oxygen lone pairs give rise to hydrogen bonding and life-supporting solvent behavior.</p>
+          <h3>VSEPR Molecular Geometry</h3>
+          <p>Inspect bent H₂O (104.5°), tetrahedral CH₄ (109.5°), pyramidal NH₃, linear CO₂, planar ethene, and ethanol—or pull bonds apart.</p>
           <div class="catalog-footer">
-            <span class="catalog-tag">Bent · 104.5°</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="water">Load in 3D Lab</button>
+            <span class="catalog-tag">Chemistry · VSEPR</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="water">Open in Lab</button>
           </div>
         </article>
 
         <article class="feature-card">
-          <h3>Methane (CH₄)</h3>
-          <p>The simplest hydrocarbon. Four identical C–H bonds point toward the corners of a regular tetrahedron at 109.5°.</p>
+          <h3>Bohr Electron Shell Visualizer</h3>
+          <p>Examine 3D orbiting electrons across K, L, and M shells alongside proton/neutron nuclei for Hydrogen, Carbon, Oxygen, Sodium, and Chlorine.</p>
           <div class="catalog-footer">
-            <span class="catalog-tag">Tetrahedral · 109.5°</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="methane">Load in 3D Lab</button>
+            <span class="catalog-tag">Chemistry · Atomic</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-bohr="C">Open Carbon Atom</button>
           </div>
         </article>
 
         <article class="feature-card">
-          <h3>Ammonia (NH₃)</h3>
-          <p>One unshared electron pair on nitrogen pushes three hydrogens downward into a trigonal pyramid (107°).</p>
+          <h3>Carbon Dioxide &amp; Double Bonds</h3>
+          <p>Visualize true single, double, and triple covalent bonds in 3D space—or search millions of compounds live via PubChem 3D.</p>
           <div class="catalog-footer">
-            <span class="catalog-tag">Pyramidal · 107°</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="ammonia">Load in 3D Lab</button>
+            <span class="catalog-tag">Chemistry · Bonding</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="co2">Open CO₂</button>
           </div>
         </article>
 
         <article class="feature-card">
-          <h3>Carbon Dioxide (CO₂)</h3>
-          <p>Two symmetric C=O double bonds align at 180°, canceling each side's pull so the overall molecule stays nonpolar.</p>
+          <h3>Simple Pendulum Lab</h3>
+          <p>Test how string length and gravity (Earth 9.81, Moon 1.62, Mars 3.72 m/s²) alter oscillation period T = 2π√(L/g) in real time.</p>
           <div class="catalog-footer">
-            <span class="catalog-tag">Linear · Double Bonds</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="co2">Load in 3D Lab</button>
+            <span class="catalog-tag">Physics · Mechanics</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-physics="pendulum">Launch Pendulum</button>
           </div>
         </article>
 
         <article class="feature-card">
-          <h3>Ethene (C₂H₄)</h3>
-          <p>A flat alkene locked by a carbon–carbon double bond, illustrating sp² trigonal planar geometry at 120°.</p>
+          <h3>3D Projectile Motion Lab</h3>
+          <p>Fire projectiles at 30°, 45°, or 60° across Earth and Mars gravity to see live parabolic trajectories, peak height, and range.</p>
           <div class="catalog-footer">
-            <span class="catalog-tag">Planar · C=C</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="ethene">Load in 3D Lab</button>
+            <span class="catalog-tag">Physics · Kinematics</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-physics="projectile">Launch Projectile</button>
           </div>
         </article>
 
         <article class="feature-card">
-          <h3>Ethanol (C₂H₅OH)</h3>
-          <p>Combines a hydrophobic carbon backbone with a polar –OH hydroxyl group—ideal for exploring functional groups in 3D.</p>
+          <h3>Planetary Orbits &amp; Kepler's Law</h3>
+          <p>Observe Mercury, Venus, Earth (+ Moon), and Mars orbiting at physically scaled velocities demonstrating T² ∝ a³.</p>
           <div class="catalog-footer">
-            <span class="catalog-tag">9 Atoms · Functional Group</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-load-mol="ethanol">Load in 3D Lab</button>
+            <span class="catalog-tag">Physics · Astrophysics</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-load-physics="orbits">Launch Orbits</button>
           </div>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- VR & AR Guide -->
+  <!-- VR Headset Controls & Ergonomics Guide -->
   <section id="guide" class="section">
     <div class="container">
       <div class="section-header">
-        <h2>Works on Desktop, Phone AR &amp; VR Headsets</h2>
-        <p>Built with standard WebXR and Three.js—no app store download required. Open the page over HTTPS or localhost on a compatible device.</p>
+        <h2>Designed First for Student VR Headsets</h2>
+        <p>Open this website inside Meta Quest Browser, Pico Browser, or any WebXR-capable headset over HTTPS or localhost and click <strong>ENTER VR</strong>.</p>
       </div>
 
       <div class="card-grid-3">
         <article class="feature-card">
-          <div class="card-icon">🖱️</div>
-          <h3>Desktop &amp; Trackpad</h3>
-          <p>Drag anywhere on the stage to orbit around the molecule, scroll to zoom in on bond angles, and click atoms to highlight and inspect valence electrons.</p>
+          <div class="card-icon">🎯</div>
+          <h3>Trigger: Point &amp; Select</h3>
+          <p>Aim either controller laser ray at the floating 3D Lab Console to switch between Chemistry, Bohr Atoms, and Physics labs—or click atoms and planets to inspect them with haptic feedback.</p>
         </article>
 
         <article class="feature-card">
-          <div class="card-icon">📱</div>
-          <h3>Mobile &amp; Passthrough AR</h3>
-          <p>Tap <strong>START AR</strong> on an ARCore phone or mixed-reality headset to place the molecule at life size above your desk and walk around it.</p>
+          <div class="card-icon">✊</div>
+          <h3>Grip / Squeeze: Grab &amp; Move</h3>
+          <p>Hold the side grip button on either controller to physically pick up a molecule, pendulum rig, or solar system in mid-air and inspect bond angles from any side.</p>
         </article>
 
         <article class="feature-card">
-          <div class="card-icon">🥽</div>
-          <h3>Immersive VR Lab</h3>
-          <p>Click <strong>ENTER VR</strong> to step inside a floating chemistry workspace with controller laser pointers, a 3D info panel, and interactive action buttons.</p>
+          <div class="card-icon">🕹️</div>
+          <h3>Thumbsticks: Rotate &amp; Scale</h3>
+          <p>Use the right thumbstick to smoothly spin the experiment in 3D, and the left thumbstick to pull the model closer or scale it larger for classroom viewing.</p>
         </article>
       </div>
     </div>
@@ -342,9 +398,9 @@
   <section id="about" class="section section-alt">
     <div class="container">
       <div class="section-header">
-        <h2>About Team Dev Molecule Lab</h2>
+        <h2>About Team Dev SciVR Lab</h2>
         <p>
-          Designed so students can intuitively grasp molecular geometry, bond polarity, valence electrons, and balanced chemical reactions without expensive lab equipment—powered by open PubChem 3D structural data and browser-native WebGL/WebXR.
+          Built so schools and students can experience specialized Chemistry and Physics laboratories in Virtual Reality, Augmented Reality, and desktop browsers with zero installation—powered by Three.js, WebXR, and open PubChem 3D data.
         </p>
       </div>
     </div>
@@ -354,14 +410,14 @@
   <footer>
     <div class="container footer-inner">
       <div>
-        <div class="footer-brand">Molecule Lab · Team Dev VR Project</div>
-        <small>Built with Three.js, WebXR, and PubChem 3D PUG REST.</small>
+        <div class="footer-brand">SciVR Lab · Team Dev VR Chemistry &amp; Physics Project</div>
+        <small>Built with Three.js, WebXR (6DoF VR &amp; AR), and PubChem 3D PUG REST.</small>
       </div>
       <div class="footer-links">
         <a href="#top">Top</a>
-        <a href="#lab">3D Workbench</a>
-        <a href="#molecules">Molecules</a>
-        <a href="#guide">VR &amp; AR Guide</a>
+        <a href="#lab">VR Workbench</a>
+        <a href="#molecules">Specialized Labs</a>
+        <a href="#guide">VR Controls</a>
       </div>
     </div>
   </footer>
@@ -374,6 +430,1646 @@
       }
     }
   </script>
-  <script type="module" src="js/lab.js"></script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { ARButton } from 'three/addons/webxr/ARButton.js';
+    import { VRButton } from 'three/addons/webxr/VRButton.js';
+    import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
+
+    // ==================== 1. CHEMISTRY & PHYSICS DATA ====================
+    const ELEMENTS = {
+      H:  { atomicNumber: 1,  symbol: 'H',  name: 'Hydrogen',   color: 0xf4f4f5, hex: '#f4f4f5', r: 0.30, electrons: 1, mass: 1.008 },
+      C:  { atomicNumber: 6,  symbol: 'C',  name: 'Carbon',     color: 0x3b3f46, hex: '#3b3f46', r: 0.45, electrons: 4, mass: 12.011 },
+      N:  { atomicNumber: 7,  symbol: 'N',  name: 'Nitrogen',   color: 0x2563eb, hex: '#2563eb', r: 0.42, electrons: 5, mass: 14.007 },
+      O:  { atomicNumber: 8,  symbol: 'O',  name: 'Oxygen',     color: 0xdc2626, hex: '#dc2626', r: 0.44, electrons: 6, mass: 15.999 },
+      F:  { atomicNumber: 9,  symbol: 'F',  name: 'Fluorine',   color: 0x22c55e, hex: '#22c55e', r: 0.39, electrons: 7, mass: 18.998 },
+      Na: { atomicNumber: 11, symbol: 'Na', name: 'Sodium',     color: 0x7c3aed, hex: '#7c3aed', r: 0.54, electrons: 1, mass: 22.990 },
+      P:  { atomicNumber: 15, symbol: 'P',  name: 'Phosphorus', color: 0xf97316, hex: '#f97316', r: 0.48, electrons: 5, mass: 30.974 },
+      S:  { atomicNumber: 16, symbol: 'S',  name: 'Sulfur',     color: 0xeab308, hex: '#eab308', r: 0.49, electrons: 6, mass: 32.06 },
+      Cl: { atomicNumber: 17, symbol: 'Cl', name: 'Chlorine',   color: 0x16a34a, hex: '#16a34a', r: 0.47, electrons: 7, mass: 35.45 },
+      Br: { atomicNumber: 35, symbol: 'Br', name: 'Bromine',    color: 0x991b1b, hex: '#991b1b', r: 0.51, electrons: 7, mass: 79.904 }
+    };
+
+    const ATOMIC_NUMBER_TO_SYMBOL = Object.fromEntries(
+      Object.values(ELEMENTS).map((el) => [el.atomicNumber, el.symbol])
+    );
+
+    function getElement(symbolOrNumber) {
+      if (typeof symbolOrNumber === 'number') {
+        const sym = ATOMIC_NUMBER_TO_SYMBOL[symbolOrNumber];
+        if (sym && ELEMENTS[sym]) return ELEMENTS[sym];
+        return {
+          atomicNumber: symbolOrNumber,
+          symbol: `E${symbolOrNumber}`,
+          name: `Element ${symbolOrNumber}`,
+          color: 0x94a3b8,
+          hex: '#94a3b8',
+          r: 0.44,
+          electrons: 4,
+          mass: symbolOrNumber * 2
+        };
+      }
+      return ELEMENTS[symbolOrNumber] || ELEMENTS.C;
+    }
+
+    const MOLECULES = {
+      water: {
+        key: 'water',
+        name: 'Water',
+        title: 'Water (H₂O)',
+        formula: 'H₂O',
+        geometry: 'Bent · 104.5°',
+        polarity: 'Polar',
+        molarMass: '18.02 g/mol',
+        atoms: [['O', 0, 0, 0], ['H', 0.757, 0.586, 0], ['H', -0.757, 0.586, 0]],
+        bonds: [[0, 1, 1], [0, 2, 1]],
+        info: 'One oxygen atom shares electrons with two hydrogens. Two lone pairs push the H–O–H angle to 104.5°, making water strongly polar.'
+      },
+      methane: {
+        key: 'methane',
+        name: 'Methane',
+        title: 'Methane (CH₄)',
+        formula: 'CH₄',
+        geometry: 'Tetrahedral · 109.5°',
+        polarity: 'Nonpolar',
+        molarMass: '16.04 g/mol',
+        atoms: [['C', 0, 0, 0], ['H', 0.629, 0.629, 0.629], ['H', -0.629, -0.629, 0.629], ['H', -0.629, 0.629, -0.629], ['H', 0.629, -0.629, -0.629]],
+        bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1], [0, 4, 1]],
+        info: 'Carbon forms four equal single covalent bonds arranged in a symmetric tetrahedron with 109.5° bond angles.'
+      },
+      ammonia: {
+        key: 'ammonia',
+        name: 'Ammonia',
+        title: 'Ammonia (NH₃)',
+        formula: 'NH₃',
+        geometry: 'Trigonal Pyramidal · 107°',
+        polarity: 'Polar',
+        molarMass: '17.03 g/mol',
+        atoms: [['N', 0, 0, 0], ['H', 0.951, -0.34, 0], ['H', -0.4755, -0.34, 0.8236], ['H', -0.4755, -0.34, -0.8236]],
+        bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1]],
+        info: 'Nitrogen carries a lone electron pair on top that repels the three hydrogen atoms downward into a pyramid.'
+      },
+      co2: {
+        key: 'co2',
+        name: 'Carbon Dioxide',
+        title: 'Carbon Dioxide (CO₂)',
+        formula: 'CO₂',
+        geometry: 'Linear · 180°',
+        polarity: 'Nonpolar',
+        molarMass: '44.01 g/mol',
+        atoms: [['C', 0, 0, 0], ['O', 1.16, 0, 0], ['O', -1.16, 0, 0]],
+        bonds: [[0, 1, 2], [0, 2, 2]],
+        info: 'Carbon shares two pairs of electrons (double bonds) with each oxygen in a straight line, so bond dipoles cancel out.'
+      },
+      ethene: {
+        key: 'ethene',
+        name: 'Ethene',
+        title: 'Ethene (C₂H₄)',
+        formula: 'C₂H₄',
+        geometry: 'Trigonal Planar · 120°',
+        polarity: 'Nonpolar',
+        molarMass: '28.05 g/mol',
+        atoms: [['C', -0.669, 0, 0], ['C', 0.669, 0, 0], ['H', -1.23, 0.928, 0], ['H', -1.23, -0.928, 0], ['H', 1.23, 0.928, 0], ['H', 1.23, -0.928, 0]],
+        bonds: [[0, 1, 2], [0, 2, 1], [0, 3, 1], [1, 4, 1], [1, 5, 1]],
+        info: 'A rigid carbon–carbon double bond keeps all six atoms flat in a single plane at roughly 120° angles.'
+      },
+      ethanol: {
+        key: 'ethanol',
+        name: 'Ethanol',
+        title: 'Ethanol (C₂H₅OH)',
+        formula: 'C₂H₆O',
+        geometry: 'Mixed Tetrahedral / Bent',
+        polarity: 'Polar',
+        molarMass: '46.07 g/mol',
+        atoms: [
+          ['C', -1.18, -0.22, 0.0], ['C', 0.25, 0.30, 0.0], ['O', 1.15, -0.78, 0.0], ['H', 2.04, -0.40, 0.0],
+          ['H', -1.86, 0.63, 0.0], ['H', -1.38, -0.82, 0.89], ['H', -1.38, -0.82, -0.89], ['H', 0.43, 0.92, 0.89], ['H', 0.43, 0.92, -0.89]
+        ],
+        bonds: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [0, 4, 1], [0, 5, 1], [0, 6, 1], [1, 7, 1], [1, 8, 1]],
+        info: 'An organic alcohol containing a nonpolar ethyl group attached to a polar hydroxyl (–OH) group that enables hydrogen bonding.'
+      }
+    };
+
+    const REACTIONS = {
+      water_synthesis: {
+        key: 'water_synthesis',
+        equation: '2H₂ + O₂ → 2H₂O',
+        title: 'Reaction: 2H₂ + O₂ → 2H₂O',
+        description: 'Two hydrogen molecules and one oxygen molecule collide. Their bonds break and re-form into two bent water molecules.',
+        detail: 'Watch conservation of mass: 4 hydrogen atoms and 2 oxygen atoms go in, and the exact same 6 atoms leave as 2 H₂O.',
+        doneTitle: 'Two Water Molecules Formed',
+        doneDescription: 'Tap any atom to inspect its valence electrons, or split the bonds to pull the atoms apart.',
+        doneDetail: 'Balanced equation: 4 H + 2 O → 2 H₂O. Exothermic reaction releasing energy.',
+        reactants: [
+          { kind: 'diatomic', el: 'H', order: 1, from: [-4.2, 1.1, 0], to: [-0.9, 0.45, 0] },
+          { kind: 'diatomic', el: 'H', order: 1, from: [-4.2, -1.1, 0], to: [-0.9, -0.45, 0] },
+          { kind: 'diatomic', el: 'O', order: 2, from: [4.2, 0, 0], to: [0.9, 0, 0] }
+        ],
+        products: [{ key: 'water', x: -2.2, y: 0 }, { key: 'water', x: 2.2, y: 0 }]
+      },
+      ammonia_synthesis: {
+        key: 'ammonia_synthesis',
+        equation: 'N₂ + 3H₂ → 2NH₃',
+        title: 'Reaction: N₂ + 3H₂ → 2NH₃',
+        description: 'One nitrogen molecule (triple bond) and three hydrogen molecules react to form two trigonal pyramidal ammonia molecules.',
+        detail: '2 nitrogen atoms and 6 hydrogen atoms rearrange into 2 NH₃ molecules.',
+        doneTitle: 'Two Ammonia Molecules Formed',
+        doneDescription: 'Each nitrogen now holds three hydrogens and one lone pair, giving NH₃ its pyramid shape.',
+        doneDetail: 'Balanced equation: 2 N + 6 H → 2 NH₃.',
+        reactants: [
+          { kind: 'diatomic', el: 'N', order: 3, from: [-4.4, 0, 0], to: [-0.7, 0, 0] },
+          { kind: 'diatomic', el: 'H', order: 1, from: [4.2, 1.6, 0], to: [0.9, 0.7, 0] },
+          { kind: 'diatomic', el: 'H', order: 1, from: [4.4, 0, 0.6], to: [0.9, 0, 0.3] },
+          { kind: 'diatomic', el: 'H', order: 1, from: [4.2, -1.6, 0], to: [0.9, -0.7, 0] }
+        ],
+        products: [{ key: 'ammonia', x: -2.2, y: 0 }, { key: 'ammonia', x: 2.2, y: 0 }]
+      },
+      methane_combustion: {
+        key: 'methane_combustion',
+        equation: 'CH₄ + 2O₂ → CO₂ + 2H₂O',
+        title: 'Reaction: CH₄ + 2O₂ → CO₂ + 2H₂O',
+        description: 'Methane reacts with two oxygen molecules to produce one linear carbon dioxide molecule and two water molecules.',
+        detail: '1 carbon, 4 hydrogens, and 4 oxygens rearrange completely without losing a single atom.',
+        doneTitle: 'Combustion Products Formed',
+        doneDescription: 'You now see CO₂ in the center flanked by two H₂O molecules.',
+        doneDetail: 'Balanced equation: 1 C + 4 H + 4 O → CO₂ + 2 H₂O.',
+        reactants: [
+          { kind: 'molecule', key: 'methane', from: [-4.2, 0, 0], to: [-0.9, 0, 0] },
+          { kind: 'diatomic', el: 'O', order: 2, from: [4.2, 1.1, 0], to: [1.0, 0.55, 0] },
+          { kind: 'diatomic', el: 'O', order: 2, from: [4.2, -1.1, 0], to: [1.0, -0.55, 0] }
+        ],
+        products: [{ key: 'water', x: -3.2, y: 0 }, { key: 'co2', x: 0, y: 0 }, { key: 'water', x: 3.2, y: 0 }]
+      }
+    };
+
+    const BOHR_ATOMS = {
+      H:  { symbol: 'H',  name: 'Hydrogen', protons: 1,  neutrons: 0, shells: [1],       info: '1 proton and 1 electron in the K-shell (n=1). Needs 1 more electron to fill its first shell.' },
+      C:  { symbol: 'C',  name: 'Carbon',   protons: 6,  neutrons: 6, shells: [2, 4],    info: '6 protons, 6 neutrons, and 6 electrons (2 inner, 4 valence). Forms 4 covalent bonds—the backbone of organic chemistry.' },
+      N:  { symbol: 'N',  name: 'Nitrogen', protons: 7,  neutrons: 7, shells: [2, 5],    info: '7 protons, 7 neutrons, and 7 electrons (2 inner, 5 valence). Leaves 1 lone pair when forming 3 bonds.' },
+      O:  { symbol: 'O',  name: 'Oxygen',   protons: 8,  neutrons: 8, shells: [2, 6],    info: '8 protons, 8 neutrons, and 8 electrons (2 inner, 6 valence). Strongly electronegative with 2 lone pairs.' },
+      Na: { symbol: 'Na', name: 'Sodium',   protons: 11, neutrons: 12, shells: [2, 8, 1], info: '11 protons, 12 neutrons, and 11 electrons across 3 shells. Readily donates its single outer M-shell electron.' },
+      Cl: { symbol: 'Cl', name: 'Chlorine', protons: 17, neutrons: 18, shells: [2, 8, 7], info: '17 protons, 18 neutrons, and 17 electrons (7 valence). Readily accepts 1 electron to complete its octet.' }
+    };
+
+    const PHYSICS_LABS = {
+      pendulum: {
+        key: 'pendulum',
+        name: 'Simple Pendulum',
+        title: 'Simple Pendulum & Harmonic Motion',
+        formula: 'T = 2π√(L/g)',
+        info: 'Explore how string length (L) and gravitational acceleration (g) govern oscillation period independent of bob mass.'
+      },
+      projectile: {
+        key: 'projectile',
+        name: 'Projectile Motion',
+        title: '3D Projectile Trajectory Lab',
+        formula: 'R = v₀²sin(2θ)/g',
+        info: 'Launch a projectile at different angles and gravities to observe parabolic motion, peak height, and horizontal range.'
+      },
+      orbits: {
+        key: 'orbits',
+        name: 'Planetary Orbits',
+        title: "Kepler's Third Law & Inner Solar System",
+        formula: 'T² ∝ a³',
+        info: 'Compare orbital velocities and periods of Mercury, Venus, Earth, and Mars around the Sun. Click any planet to inspect.'
+      }
+    };
+
+    // ==================== 2. PUBCHEM 3D CLIENT ====================
+    function formatFormula(counts) {
+      const order = ['C', 'H', ...Object.keys(counts).filter((k) => k !== 'C' && k !== 'H').sort()];
+      const sub = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' };
+      const toSub = (n) => String(n).split('').map((d) => sub[d] || d).join('');
+      return order.filter((el) => counts[el] > 0).map((el) => (counts[el] === 1 ? el : `${el}${toSub(counts[el])}`)).join('');
+    }
+
+    async function fetchPubChem3D(query) {
+      const clean = query.trim();
+      if (!clean) throw new Error('Please enter a molecule name (for example: caffeine, benzene, aspirin).');
+
+      const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(clean)}/record/JSON?record_type=3d`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        if (res.status === 404) throw new Error(`No 3D conformer found on PubChem for "${clean}". Try another compound name.`);
+        throw new Error(`PubChem request failed (HTTP ${res.status}).`);
+      }
+
+      const data = await res.json();
+      const compound = data?.PC_Compounds?.[0];
+      const conformer = compound?.coords?.[0]?.conformers?.[0];
+      const aids = compound?.atoms?.aid;
+      const elements = compound?.atoms?.element;
+
+      if (!compound || !conformer || !aids?.length || !elements?.length) {
+        throw new Error(`PubChem returned incomplete 3D coordinates for "${clean}".`);
+      }
+
+      const aidToIndex = new Map();
+      const counts = {};
+      let totalMass = 0;
+      let cx = 0, cy = 0, cz = 0;
+      for (let i = 0; i < aids.length; i++) {
+        cx += conformer.x[i] ?? 0;
+        cy += conformer.y[i] ?? 0;
+        cz += conformer.z[i] ?? 0;
+      }
+      cx /= aids.length; cy /= aids.length; cz /= aids.length;
+
+      const atoms = aids.map((aid, i) => {
+        aidToIndex.set(aid, i);
+        const sym = ATOMIC_NUMBER_TO_SYMBOL[elements[i]] || elements[i];
+        const elInfo = getElement(sym);
+        counts[elInfo.symbol] = (counts[elInfo.symbol] || 0) + 1;
+        totalMass += elInfo.mass || 0;
+        return [sym, (conformer.x[i] ?? 0) - cx, (conformer.y[i] ?? 0) - cy, (conformer.z[i] ?? 0) - cz];
+      });
+
+      const bonds = [];
+      const aid1 = compound?.bonds?.aid1 || [];
+      const aid2 = compound?.bonds?.aid2 || [];
+      const orders = compound?.bonds?.order || [];
+      for (let i = 0; i < aid1.length; i++) {
+        const a = aidToIndex.get(aid1[i]);
+        const b = aidToIndex.get(aid2[i]);
+        if (a !== undefined && b !== undefined) bonds.push([a, b, Math.min(3, Math.max(1, orders[i] || 1))]);
+      }
+
+      const formula = formatFormula(counts);
+      const prettyName = clean.charAt(0).toUpperCase() + clean.slice(1);
+      const cid = compound?.id?.id?.cid;
+
+      return {
+        key: `pubchem:${clean.toLowerCase()}`,
+        name: prettyName,
+        title: `${prettyName} (${formula})`,
+        formula,
+        geometry: `${atoms.length} atoms · ${bonds.length} bonds`,
+        polarity: cid ? `PubChem CID ${cid}` : 'PubChem 3D',
+        molarMass: `${totalMass.toFixed(2)} g/mol`,
+        atoms,
+        bonds,
+        info: `Loaded live 3D conformer geometry for ${prettyName} from PubChem. Click any atom to inspect its element and valence electrons.`
+      };
+    }
+
+    // ==================== 3. BOHR & PHYSICS 3D SIMULATIONS ====================
+    const sharedSimSphere = new THREE.SphereGeometry(1, 28, 20);
+
+    function createBohrLab(symbol = 'C', onInspect = () => {}) {
+      const def = BOHR_ATOMS[symbol] || BOHR_ATOMS.C;
+      const group = new THREE.Group();
+      const interactables = [];
+
+      const nucleusGroup = new THREE.Group();
+      const totalNucleons = Math.min(24, def.protons + def.neutrons);
+      const pMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 });
+      const nMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.4 });
+
+      for (let i = 0; i < totalNucleons; i++) {
+        const isProton = i < Math.round((def.protons / Math.max(1, def.protons + def.neutrons)) * totalNucleons);
+        const phi = Math.acos(1 - (2 * (i + 0.5)) / Math.max(1, totalNucleons));
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+        const rad = totalNucleons === 1 ? 0 : 0.22;
+        const mesh = new THREE.Mesh(sharedSimSphere, isProton ? pMat : nMat);
+        mesh.scale.setScalar(0.14);
+        mesh.position.set(rad * Math.sin(phi) * Math.cos(theta), rad * Math.sin(phi) * Math.sin(theta), rad * Math.cos(phi));
+        mesh.userData.inspect = {
+          badge: `${def.symbol} Nucleus`,
+          text: `${def.name} nucleus contains ${def.protons} proton${def.protons > 1 ? 's' : ''} (+1) and ${def.neutrons} neutron${def.neutrons === 1 ? '' : 's'} (0).`
+        };
+        nucleusGroup.add(mesh);
+        interactables.push(mesh);
+      }
+      group.add(nucleusGroup);
+
+      const shellGroups = [];
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x2d6a4f, transparent: true, opacity: 0.45 });
+      const eMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.2 });
+
+      def.shells.forEach((count, idx) => {
+        const radius = 0.95 + idx * 0.68;
+        const orbitTilt = new THREE.Group();
+        orbitTilt.rotation.x = idx === 0 ? 0.25 : idx === 1 ? -0.35 : 0.48;
+        orbitTilt.rotation.z = idx * 0.35;
+
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.018, 10, 80), ringMat);
+        ring.rotation.x = Math.PI / 2;
+        orbitTilt.add(ring);
+
+        const spinner = new THREE.Group();
+        const shellNames = ['K (n=1)', 'L (n=2)', 'M (n=3)'];
+        for (let j = 0; j < count; j++) {
+          const angle = (j / count) * Math.PI * 2;
+          const electron = new THREE.Mesh(sharedSimSphere, eMat);
+          electron.scale.setScalar(0.11);
+          electron.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+          electron.userData.inspect = {
+            badge: `${shellNames[idx] || `n=${idx + 1}`} Shell`,
+            text: `Electron in shell ${shellNames[idx] || idx + 1} (${count} electron${count > 1 ? 's' : ''} in this shell). Total shells: ${def.shells.join(', ')}.`
+          };
+          spinner.add(electron);
+          interactables.push(electron);
+        }
+        orbitTilt.add(spinner);
+        group.add(orbitTilt);
+        shellGroups.push({ spinner, speed: (1.55 / (idx + 1)) * (idx % 2 === 0 ? 1 : -1) });
+      });
+
+      return {
+        group,
+        interactables,
+        onInteract(obj) { if (obj.userData.inspect) onInspect(obj.userData.inspect.text, obj.userData.inspect.badge); },
+        update(dt) {
+          nucleusGroup.rotation.y += dt * 0.4;
+          shellGroups.forEach((s) => { s.spinner.rotation.y += dt * s.speed; });
+        }
+      };
+    }
+
+    function createPendulumLab(config, onReadout, onInspect) {
+      const group = new THREE.Group();
+      const interactables = [];
+      const state = {
+        length: config.length ?? 1.5,
+        gravity: config.gravity ?? 9.81,
+        gravityName: config.gravityName ?? 'Earth',
+        theta: 0.58,
+        omega: 0,
+        paused: false
+      };
+
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.45 });
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 1.2), metalMat);
+      base.position.set(0, -1.85, 0);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.6, 16), metalMat);
+      post.position.set(-0.9, -0.05, 0);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.08), metalMat);
+      arm.position.set(-0.4, 1.72, 0);
+
+      const pivotMesh = new THREE.Mesh(sharedSimSphere, new THREE.MeshStandardMaterial({ color: 0xc05621, roughness: 0.3 }));
+      pivotMesh.scale.setScalar(0.11);
+      pivotMesh.position.set(0, 1.68, 0);
+      pivotMesh.userData.inspect = { badge: 'Pivot Joint', text: 'Frictionless pivot supporting the pendulum. Restoring torque τ = −m·g·L·sin(θ).' };
+      interactables.push(pivotMesh);
+
+      const pivotGroup = new THREE.Group();
+      pivotGroup.position.set(0, 1.68, 0);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 12), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.3 }));
+      const bob = new THREE.Mesh(sharedSimSphere, new THREE.MeshStandardMaterial({ color: 0xc05621, roughness: 0.22, metalness: 0.55 }));
+      bob.scale.setScalar(0.28);
+      bob.userData.inspect = { badge: 'Pendulum Bob', text: 'Bob mass cancels out in T = 2π√(L/g). Only string length L and gravity g determine period T.' };
+      interactables.push(bob);
+
+      pivotGroup.add(rod, bob);
+      group.add(base, post, arm, pivotMesh, pivotGroup);
+
+      function syncGeometry() {
+        const visualLen = 1.1 + (state.length - 1.0) * 1.1;
+        rod.scale.set(1, visualLen, 1);
+        rod.position.set(0, -visualLen / 2, 0);
+        bob.position.set(0, -visualLen, 0);
+      }
+      syncGeometry();
+
+      let readoutTimer = 0;
+      function emitReadout() {
+        const period = 2 * Math.PI * Math.sqrt(state.length / state.gravity);
+        const angleDeg = (state.theta * 180) / Math.PI;
+        onReadout({
+          pills: [`L = ${state.length.toFixed(1)} m`, `${state.gravityName} (${state.gravity} m/s²)`, `T = ${period.toFixed(2)} s`],
+          detail: `Period T = ${period.toFixed(2)} s · Current angle θ = ${angleDeg.toFixed(1)}° · Angular velocity ω = ${state.omega.toFixed(2)} rad/s.`
+        });
+      }
+      emitReadout();
+
+      return {
+        group, interactables, state,
+        onInteract(obj) { if (obj.userData.inspect) onInspect(obj.userData.inspect.text, obj.userData.inspect.badge); },
+        setLength(L) { state.length = L; syncGeometry(); emitReadout(); },
+        setGravity(g, name) { state.gravity = g; state.gravityName = name; emitReadout(); },
+        togglePause() { state.paused = !state.paused; return state.paused; },
+        reset() { state.theta = 0.58; state.omega = 0; state.paused = false; pivotGroup.rotation.z = state.theta; emitReadout(); },
+        update(dt) {
+          if (!state.paused) {
+            const subSteps = 3;
+            const h = Math.min(dt, 0.05) / subSteps;
+            for (let i = 0; i < subSteps; i++) {
+              const alpha = -(state.gravity / state.length) * Math.sin(state.theta);
+              state.omega += alpha * h;
+              state.theta += state.omega * h;
+            }
+            pivotGroup.rotation.z = state.theta;
+          }
+          readoutTimer += dt;
+          if (readoutTimer > 0.12) { readoutTimer = 0; emitReadout(); }
+        }
+      };
+    }
+
+    function createProjectileLab(config, onReadout, onInspect) {
+      const group = new THREE.Group();
+      const interactables = [];
+      const state = { angleDeg: config.angleDeg ?? 45, speed: config.speed ?? 8.5, gravity: config.gravity ?? 9.81, gravityName: config.gravityName ?? 'Earth', t: 0, flying: true };
+      const floorY = -1.4, startX = -3.0, worldScale = 0.42;
+
+      const track = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.1, 1.4), new THREE.MeshStandardMaterial({ color: 0x1b4332, roughness: 0.7 }));
+      track.position.set(0, floorY - 0.05, 0);
+
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.7, 16), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.4 }));
+      barrel.position.set(startX, floorY + 0.15, 0);
+      barrel.userData.inspect = { badge: 'Projectile Launcher', text: '45° maximizes horizontal range R = v₀²·sin(2θ)/g on level ground.' };
+      interactables.push(barrel);
+
+      const ball = new THREE.Mesh(sharedSimSphere, new THREE.MeshStandardMaterial({ color: 0xc05621, roughness: 0.25, metalness: 0.2 }));
+      ball.scale.setScalar(0.18);
+      ball.userData.inspect = { badge: 'Projectile', text: 'Horizontal velocity vₓ = v₀·cos(θ) stays constant while vertical velocity vᵧ changes by −g·t.' };
+      interactables.push(ball);
+
+      const target = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.28, 32), new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide }));
+      target.rotation.x = -Math.PI / 2;
+      target.position.y = floorY + 0.01;
+
+      const maxPoints = 90;
+      const positions = new Float32Array(maxPoints * 3);
+      const trailGeo = new THREE.BufferGeometry();
+      trailGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ color: 0xf59e0b }));
+
+      group.add(track, barrel, ball, target, trail);
+
+      function computeKinematics() {
+        const rad = (state.angleDeg * Math.PI) / 180;
+        const vx = state.speed * Math.cos(rad);
+        const vy = state.speed * Math.sin(rad);
+        const flightTime = (2 * vy) / state.gravity;
+        const maxHeight = (vy * vy) / (2 * state.gravity);
+        const range = vx * flightTime;
+        return { rad, vx, vy, flightTime, maxHeight, range };
+      }
+
+      function updateBarrelAndTarget() {
+        const k = computeKinematics();
+        barrel.rotation.z = -(Math.PI / 2 - k.rad);
+        target.position.x = Math.min(3.2, startX + k.range * worldScale);
+        for (let i = 0; i < maxPoints; i++) {
+          const ti = (i / (maxPoints - 1)) * k.flightTime;
+          const px = startX + k.vx * ti * worldScale;
+          const py = floorY + (k.vy * ti - 0.5 * state.gravity * ti * ti) * worldScale;
+          positions[i * 3] = Math.min(3.3, px);
+          positions[i * 3 + 1] = Math.max(floorY, py);
+          positions[i * 3 + 2] = 0;
+        }
+        trailGeo.attributes.position.needsUpdate = true;
+        onReadout({
+          pills: [`θ = ${state.angleDeg}°`, `v₀ = ${state.speed.toFixed(1)} m/s`, `${state.gravityName} (${state.gravity} m/s²)`],
+          detail: `Range R = ${k.range.toFixed(2)} m · Peak Height H = ${k.maxHeight.toFixed(2)} m · Flight Time = ${k.flightTime.toFixed(2)} s.`
+        });
+      }
+
+      function fire() { state.t = 0; state.flying = true; updateBarrelAndTarget(); }
+      fire();
+
+      return {
+        group, interactables, state,
+        onInteract(obj) { if (obj.userData.inspect) onInspect(obj.userData.inspect.text, obj.userData.inspect.badge); },
+        setAngle(deg) { state.angleDeg = deg; fire(); },
+        setGravity(g, name) { state.gravity = g; state.gravityName = name; fire(); },
+        fire,
+        update(dt) {
+          const k = computeKinematics();
+          if (state.flying) {
+            state.t += dt;
+            if (state.t >= k.flightTime) { state.t = k.flightTime; state.flying = false; }
+          }
+          const px = startX + k.vx * state.t * worldScale;
+          const py = floorY + (k.vy * state.t - 0.5 * state.gravity * state.t * state.t) * worldScale;
+          ball.position.set(Math.min(3.3, px), Math.max(floorY + 0.18, py + 0.18), 0);
+        }
+      };
+    }
+
+    function createOrbitsLab(config, onReadout, onInspect) {
+      const group = new THREE.Group();
+      group.rotation.x = 0.42;
+      const interactables = [];
+      const state = { speedMult: config.speedMult ?? 1, paused: false };
+
+      const sun = new THREE.Mesh(sharedSimSphere, new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+      sun.scale.setScalar(0.55);
+      sun.userData.inspect = { badge: 'Sun (Star)', text: 'Contains 99.86% of the Solar System mass, providing centripetal gravitational force F = G·M·m / r².' };
+      interactables.push(sun);
+      group.add(sun);
+
+      const planetSpecs = [
+        { name: 'Mercury', r: 0.95, size: 0.11, color: 0x94a3b8, au: 0.39, days: 88,  speed: 2.4 },
+        { name: 'Venus',   r: 1.45, size: 0.17, color: 0xfbbf24, au: 0.72, days: 225, speed: 1.5 },
+        { name: 'Earth',   r: 2.05, size: 0.19, color: 0x2563eb, au: 1.00, days: 365, speed: 1.0, hasMoon: true },
+        { name: 'Mars',    r: 2.75, size: 0.14, color: 0xdc2626, au: 1.52, days: 687, speed: 0.65 }
+      ];
+
+      const orbitMat = new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.4 });
+      const planets = planetSpecs.map((p, idx) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.012, 8, 96), orbitMat);
+        ring.rotation.x = Math.PI / 2;
+        group.add(ring);
+
+        const mesh = new THREE.Mesh(sharedSimSphere, new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.45 }));
+        mesh.scale.setScalar(p.size);
+        mesh.userData.inspect = { badge: `${p.name} · ${p.au} AU`, text: `${p.name} orbits at ${p.au} AU with an orbital period of ${p.days} Earth days (T² ≈ a³).` };
+        interactables.push(mesh);
+        group.add(mesh);
+
+        let moon = null;
+        if (p.hasMoon) {
+          moon = new THREE.Mesh(sharedSimSphere, new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 }));
+          moon.scale.setScalar(0.055);
+          group.add(moon);
+        }
+        return { ...p, mesh, moon, angle: idx * 1.4 };
+      });
+
+      onReadout({
+        pills: ['4 Inner Planets', 'Kepler T² ∝ a³', `Speed ${state.speedMult}×`],
+        detail: 'Click the Sun or any planet (Mercury, Venus, Earth, Mars) to inspect its orbital radius and period.'
+      });
+
+      return {
+        group, interactables, state,
+        onInteract(obj) { if (obj.userData.inspect) onInspect(obj.userData.inspect.text, obj.userData.inspect.badge); },
+        setSpeed(mult) {
+          state.speedMult = mult;
+          onReadout({
+            pills: ['4 Inner Planets', 'Kepler T² ∝ a³', `Speed ${state.speedMult}×`],
+            detail: `Simulation speed set to ${state.speedMult}×. Inner planets orbit faster due to stronger gravitational pull.`
+          });
+        },
+        togglePause() { state.paused = !state.paused; return state.paused; },
+        update(dt) {
+          if (state.paused) return;
+          planets.forEach((p) => {
+            p.angle += dt * p.speed * state.speedMult;
+            p.mesh.position.set(Math.cos(p.angle) * p.r, 0, Math.sin(p.angle) * p.r);
+            if (p.moon) {
+              const mAngle = p.angle * 8;
+              p.moon.position.set(p.mesh.position.x + Math.cos(mAngle) * 0.34, 0.05, p.mesh.position.z + Math.sin(mAngle) * 0.34);
+            }
+          });
+        }
+      };
+    }
+
+    // ==================== 4. MAIN LAB CONTROLLER & WEBXR VR ENGINE ====================
+    const SCALE = 1.9;
+    const UP = new THREE.Vector3(0, 1, 0);
+
+    const stageCard = document.getElementById('stage');
+    const labelEl = document.getElementById('label');
+    const allLabelsLayer = document.getElementById('all-labels-layer');
+    const titleEl = document.getElementById('title');
+    const descEl = document.getElementById('desc');
+    const detailEl = document.getElementById('detail');
+    const metaRowEl = document.getElementById('meta-row');
+    const atomBadgeEl = document.getElementById('atom-badge');
+    const legendRowEl = document.getElementById('legend-row');
+    const legendSectionEl = document.getElementById('legend-section');
+
+    const hudTitleEl = document.getElementById('hud-title');
+    const hudFormulaEl = document.getElementById('hud-formula');
+    const vrCompatBadgeEl = document.getElementById('vr-compat-badge');
+
+    const splitBtn = document.getElementById('split');
+    const rotateBtn = document.getElementById('toggle-rotate');
+    const allLabelsBtn = document.getElementById('toggle-labels');
+    const vrPreviewBtn = document.getElementById('toggle-vr-preview');
+    const resetCamBtn = document.getElementById('reset-cam');
+    const fullscreenBtn = document.getElementById('toggle-fullscreen');
+    const navFullscreenBtn = document.getElementById('nav-fullscreen');
+
+    const reactionBanner = document.getElementById('reaction-banner');
+    const reactionBannerText = document.getElementById('reaction-banner-text');
+    const reactionProgressBar = document.getElementById('reaction-progress-bar');
+
+    const pubchemForm = document.getElementById('pubchem-form');
+    const pubchemInput = document.getElementById('pubchem-input');
+    const pubchemStatus = document.getElementById('pubchem-status');
+    const physicsSubControlsEl = document.getElementById('physics-subcontrols');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(stageCard.clientWidth, stageCard.clientHeight);
+    renderer.xr.enabled = true;
+    renderer.xr.setReferenceSpaceType('local-floor');
+    stageCard.prepend(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(48, stageCard.clientWidth / stageCard.clientHeight, 0.08, 120);
+    camera.position.set(0, 1.4, 7.2);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x7da38c, 1.55));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(4, 6, 5);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0xd4e9e2, 0.7);
+    rimLight.position.set(-5, -3, -4);
+    scene.add(rimLight);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 2.0;
+    controls.maxDistance = 28;
+
+    const world = new THREE.Group();
+    const ui = new THREE.Group();
+    ui.visible = false;
+    scene.add(world, ui);
+
+    const pedestalRing = new THREE.Mesh(
+      new THREE.RingGeometry(2.3, 2.36, 64),
+      new THREE.MeshBasicMaterial({ color: 0x1b4332, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
+    );
+    pedestalRing.rotation.x = -Math.PI / 2;
+    pedestalRing.position.y = -1.9;
+    scene.add(pedestalRing);
+
+    const vrRoom = new THREE.Group();
+    vrRoom.visible = false;
+    scene.add(vrRoom);
+
+    const vrFloor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color: 0x0d1f18, roughness: 0.85, metalness: 0.1 }));
+    vrFloor.rotation.x = -Math.PI / 2;
+    vrRoom.add(vrFloor);
+
+    const vrGrid = new THREE.GridHelper(24, 24, 0x34d399, 0x1b4332);
+    vrGrid.position.y = 0.005;
+    vrGrid.material.transparent = true;
+    vrGrid.material.opacity = 0.35;
+    vrRoom.add(vrGrid);
+
+    const labPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.78, 0.76, 40), new THREE.MeshStandardMaterial({ color: 0x163327, roughness: 0.5, metalness: 0.2 }));
+    labPedestal.position.set(0, 0.38, -1.35);
+    vrRoom.add(labPedestal);
+
+    const labPedestalRing = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.72, 48), new THREE.MeshBasicMaterial({ color: 0xc05621, side: THREE.DoubleSide }));
+    labPedestalRing.rotation.x = -Math.PI / 2;
+    labPedestalRing.position.set(0, 0.765, -1.35);
+    vrRoom.add(labPedestalRing);
+
+    const selectRing = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.06, 16, 48), new THREE.MeshBasicMaterial({ color: 0xc05621 }));
+    selectRing.visible = false;
+    scene.add(selectRing);
+
+    const sphereGeo = new THREE.SphereGeometry(1, 36, 26);
+    const bondGeo = new THREE.CylinderGeometry(1, 1, 1, 14);
+    const bondMat = new THREE.MeshStandardMaterial({ color: 0x7b8794, roughness: 0.42, metalness: 0.12 });
+    const atomMaterials = new Map();
+
+    function getAtomMaterial(elInfo) {
+      if (!atomMaterials.has(elInfo.symbol)) {
+        atomMaterials.set(elInfo.symbol, new THREE.MeshStandardMaterial({ color: elInfo.color, roughness: 0.28, metalness: 0.08 }));
+      }
+      return atomMaterials.get(elInfo.symbol);
+    }
+
+    function makeAtom(elKeyOrNum, pos) {
+      const e = getElement(elKeyOrNum);
+      const m = new THREE.Mesh(sphereGeo, getAtomMaterial(e));
+      m.scale.setScalar(e.r);
+      m.position.copy(pos);
+      m.userData = { el: e.symbol, elInfo: e, home: pos.clone(), apart: pos.clone() };
+      return m;
+    }
+
+    let activeDiscipline = 'molecules';
+    let currentPhysicsKey = null;
+    let activeSim = null;
+    let parts = [];
+    let split = false;
+    let autoRotate = false;
+    let showAllLabels = false;
+    let vrPreviewMode = false;
+    let reacting = false;
+    let activeReaction = null;
+    let reactStart = 0;
+    let reactObjs = [];
+    let labelAtom = null;
+    let allMiniTags = [];
+    const info = { title: '', text: '', detail: '' };
+    const clock = new THREE.Clock();
+
+    function clearAllMiniTags() { allMiniTags.forEach((t) => t.el.remove()); allMiniTags = []; }
+
+    function clearWorld() {
+      parts.forEach((p) => world.remove(p.group));
+      parts = [];
+      if (activeSim) { world.remove(activeSim.group); activeSim = null; }
+      labelAtom = null;
+      selectRing.visible = false;
+      labelEl.style.display = 'none';
+      clearAllMiniTags();
+    }
+
+    function cancelReaction() {
+      reactObjs.forEach((o) => world.remove(o));
+      reactObjs = [];
+      reacting = false;
+      activeReaction = null;
+      reactionBanner.classList.remove('visible');
+    }
+
+    function createBondGroup(order) {
+      const group = new THREE.Group();
+      const radius = order === 1 ? 0.095 : order === 2 ? 0.062 : 0.048;
+      const offsets = order === 1 ? [[0, 0]] : order === 2 ? [[-0.105, 0], [0.105, 0]] : [[-0.13, 0], [0.13, 0], [0, 0.13]];
+      offsets.forEach(([ox, oz]) => {
+        const cyl = new THREE.Mesh(bondGeo, bondMat);
+        cyl.scale.set(radius, 1, radius);
+        cyl.position.set(ox, 0, oz);
+        group.add(cyl);
+      });
+      return group;
+    }
+
+    function buildMoleculeFromDef(def, x = 0, y = 0) {
+      const group = new THREE.Group();
+      group.position.set(x, y, 0);
+      world.add(group);
+
+      const atoms = def.atoms.map(([el, ax, ay, az]) => {
+        const m = makeAtom(el, new THREE.Vector3(ax * SCALE, ay * SCALE, az * SCALE));
+        group.add(m);
+        return m;
+      });
+      const bonds = def.bonds.map(([i, j, order = 1]) => {
+        const m = createBondGroup(order);
+        group.add(m);
+        return { m, a: atoms[i], b: atoms[j] };
+      });
+
+      const centroid = new THREE.Vector3();
+      atoms.forEach((a) => centroid.add(a.userData.home));
+      if (atoms.length > 0) centroid.divideScalar(atoms.length);
+      atoms.forEach((a) => {
+        const d = a.userData.home.clone().sub(centroid);
+        if (d.lengthSq() < 1e-4) d.set(0, 1, 0.5);
+        a.userData.apart = a.userData.home.clone().add(d.normalize().multiplyScalar(1.65));
+      });
+
+      parts.push({ group, atoms, bonds });
+      rebuildMiniTags();
+      updateLegend(atoms);
+    }
+
+    function resetWorldPose() {
+      if (renderer.xr.isPresenting) {
+        const isVR = renderer.xr.getSession()?.mode === 'immersive-vr';
+        world.position.set(0, isVR ? 1.38 : 0.0, -1.35);
+        world.scale.setScalar(isVR ? 0.28 : 0.32);
+        world.rotation.set(0, 0, 0);
+      } else if (vrPreviewMode) {
+        world.position.set(0, 1.38, -1.35);
+        world.scale.setScalar(0.28);
+        world.rotation.set(0, 0, 0);
+        camera.position.set(0, 1.55, 0.35);
+        controls.target.set(0, 1.18, -1.35);
+        controls.update();
+      } else {
+        world.position.set(0, 0, 0);
+        world.scale.setScalar(1);
+        world.rotation.set(0, 0, 0);
+      }
+    }
+
+    function fitCameraToWorld() {
+      if (renderer.xr.isPresenting || vrPreviewMode) { resetWorldPose(); return; }
+      const box = new THREE.Box3().setFromObject(world);
+      if (box.isEmpty()) return;
+      const sphere = new THREE.Sphere();
+      box.getBoundingSphere(sphere);
+      const dist = Math.max(7.2, sphere.radius * 3.0);
+      camera.position.set(0, Math.min(2.6, sphere.radius * 0.55 + 0.8), dist);
+      controls.target.copy(sphere.center);
+      controls.update();
+    }
+
+    function rebuildMiniTags() {
+      clearAllMiniTags();
+      parts.forEach((p) => {
+        p.atoms.forEach((atom) => {
+          const span = document.createElement('span');
+          span.className = 'mini-atom-tag';
+          span.textContent = atom.userData.el;
+          span.style.display = showAllLabels ? 'block' : 'none';
+          allLabelsLayer.appendChild(span);
+          allMiniTags.push({ atom, el: span });
+        });
+      });
+    }
+
+    function updateLegend(atoms) {
+      legendSectionEl.style.display = atoms.length ? 'block' : 'none';
+      const seen = new Set();
+      legendRowEl.innerHTML = '';
+      atoms.forEach((a) => {
+        const infoEl = a.userData.elInfo;
+        if (seen.has(infoEl.symbol)) return;
+        seen.add(infoEl.symbol);
+        const chip = document.createElement('span');
+        chip.className = 'legend-item';
+        const dot = document.createElement('span');
+        dot.className = 'swatch';
+        dot.style.background = infoEl.hex;
+        chip.append(dot, `${infoEl.symbol} · ${infoEl.name}`);
+        legendRowEl.appendChild(chip);
+      });
+    }
+
+    function setMetaPills(pills) {
+      metaRowEl.innerHTML = '';
+      pills.filter(Boolean).forEach((text) => {
+        const span = document.createElement('span');
+        span.className = 'meta-pill';
+        span.textContent = text;
+        metaRowEl.appendChild(span);
+      });
+    }
+
+    function setInfo(title, text, formula = '', pills = []) {
+      info.title = title;
+      info.text = text;
+      titleEl.textContent = title;
+      descEl.textContent = text;
+      hudTitleEl.textContent = title;
+      if (formula) { hudFormulaEl.textContent = formula; hudFormulaEl.style.display = 'inline-block'; }
+      else { hudFormulaEl.style.display = 'none'; }
+      setMetaPills(pills);
+      drawInfo();
+    }
+
+    function setDetail(text, badge = 'Inspect') {
+      info.detail = text;
+      detailEl.textContent = text;
+      atomBadgeEl.textContent = badge;
+      drawInfo();
+    }
+
+    function activateSidebarTab(tabName) {
+      document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.tab-pane').forEach((pane) => pane.classList.toggle('active', pane.id === `tab-${tabName}`));
+    }
+
+    // ---------- In-Headset 3D Info Canvas ----------
+    const infoCanvas = document.createElement('canvas');
+    infoCanvas.width = 1280;
+    infoCanvas.height = 540;
+    const infoCtx = infoCanvas.getContext('2d');
+    const infoTex = new THREE.CanvasTexture(infoCanvas);
+    const infoPanel = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.74), new THREE.MeshBasicMaterial({ map: infoTex, transparent: true }));
+    infoPanel.position.set(0, 0.85, -0.35);
+    ui.add(infoPanel);
+
+    function wrapLines(g, text, maxW) {
+      const words = text.split(' ');
+      const lines = [];
+      let line = '';
+      words.forEach((w) => {
+        const test = line ? `${line} ${w}` : w;
+        if (g.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+        else { line = test; }
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawInfo() {
+      const g = infoCtx;
+      g.clearRect(0, 0, 1280, 540);
+      g.fillStyle = 'rgba(18, 45, 34, 0.94)';
+      g.beginPath(); g.roundRect(0, 0, 1280, 540, 36); g.fill();
+      g.strokeStyle = 'rgba(212, 233, 226, 0.35)'; g.lineWidth = 4; g.stroke();
+
+      g.textAlign = 'left'; g.textBaseline = 'top';
+      g.fillStyle = '#ffffff'; g.font = 'bold 52px system-ui';
+      g.fillText(info.title, 44, 34);
+
+      g.fillStyle = '#d4e9e2'; g.font = '32px system-ui';
+      let y = 112;
+      wrapLines(g, info.text, 1190).slice(0, 4).forEach((l) => { g.fillText(l, 44, y); y += 44; });
+
+      g.fillStyle = '#fbbf24'; g.font = 'bold 31px system-ui';
+      y += 18;
+      wrapLines(g, info.detail, 1190).slice(0, 3).forEach((l) => { g.fillText(l, 44, y); y += 42; });
+
+      infoTex.needsUpdate = true;
+    }
+
+    function makeDiatomicGroup(el, order = 1) {
+      const g = new THREE.Group();
+      const bond = createBondGroup(order);
+      bond.rotation.z = Math.PI / 2;
+      bond.scale.set(1, 1.25, 1);
+      g.add(bond);
+      [-0.62, 0.62].forEach((x) => g.add(makeAtom(el, new THREE.Vector3(x, 0, 0))));
+      return g;
+    }
+
+    function makeReactantGroup(spec) {
+      if (spec.kind === 'diatomic') return makeDiatomicGroup(spec.el, spec.order || 1);
+      const def = MOLECULES[spec.key];
+      const g = new THREE.Group();
+      const atoms = def.atoms.map(([el, ax, ay, az]) => {
+        const m = makeAtom(el, new THREE.Vector3(ax * 1.35, ay * 1.35, az * 1.35));
+        g.add(m);
+        return m;
+      });
+      def.bonds.forEach(([i, j, order = 1]) => {
+        const b = createBondGroup(order);
+        const dir = new THREE.Vector3().subVectors(atoms[j].position, atoms[i].position);
+        const len = dir.length();
+        b.position.addVectors(atoms[i].position, atoms[j].position).multiplyScalar(0.5);
+        b.quaternion.setFromUnitVectors(UP, dir.clone().normalize());
+        b.scale.set(1, len, 1);
+        g.add(b);
+      });
+      return g;
+    }
+
+    function clearSelectionPills() {
+      document.querySelectorAll('[data-mol], [data-rxn], [data-bohr], [data-physics]').forEach((b) => b.classList.remove('active'));
+    }
+
+    function startReaction(reactionKey = 'water_synthesis') {
+      const rxn = REACTIONS[reactionKey] || REACTIONS.water_synthesis;
+      cancelReaction();
+      clearWorld();
+      if (split) toggleSplit();
+
+      activeDiscipline = 'reaction';
+      currentPhysicsKey = null;
+      physicsSubControlsEl.innerHTML = '';
+      splitBtn.disabled = false;
+      reacting = true;
+      activeReaction = rxn;
+      reactStart = performance.now();
+
+      clearSelectionPills();
+      document.querySelectorAll('[data-rxn]').forEach((b) => b.classList.toggle('active', b.dataset.rxn === rxn.key));
+
+      setInfo(rxn.title, rxn.description, rxn.equation, ['Balanced Reaction', 'Live Simulation']);
+      setDetail(rxn.detail, 'Reacting...');
+
+      reactionBannerText.textContent = rxn.equation;
+      reactionProgressBar.style.width = '0%';
+      reactionBanner.classList.add('visible');
+
+      reactObjs = rxn.reactants.map((s) => {
+        const o = makeReactantGroup(s);
+        o.position.set(...s.from);
+        o.userData.from = new THREE.Vector3(...s.from);
+        o.userData.to = new THREE.Vector3(...s.to);
+        world.add(o);
+        return o;
+      });
+      fitCameraToWorld();
+    }
+
+    function finishReaction() {
+      const rxn = activeReaction;
+      reactObjs.forEach((o) => world.remove(o));
+      reactObjs = [];
+      reacting = false;
+      activeReaction = null;
+      reactionBanner.classList.remove('visible');
+
+      rxn.products.forEach((p) => buildMoleculeFromDef(MOLECULES[p.key], p.x, p.y));
+      fitCameraToWorld();
+      setInfo(rxn.doneTitle, rxn.doneDescription, rxn.equation, ['Products Ready']);
+      setDetail(rxn.doneDetail, 'Tap an atom');
+    }
+
+    function loadMoleculeDef(def, activeKey = null) {
+      cancelReaction();
+      clearWorld();
+      activeDiscipline = 'molecules';
+      currentPhysicsKey = null;
+      physicsSubControlsEl.innerHTML = '';
+      splitBtn.disabled = false;
+
+      buildMoleculeFromDef(def);
+      fitCameraToWorld();
+      setInfo(def.title, def.info, def.formula, [def.geometry, def.polarity, def.molarMass]);
+      setDetail('Click or point at any atom to inspect its atomic number, mass, and valence electrons.', 'Tap an atom');
+
+      clearSelectionPills();
+      if (activeKey) {
+        document.querySelectorAll('[data-mol]').forEach((b) => b.classList.toggle('active', b.dataset.mol === activeKey));
+      }
+    }
+
+    function selectMolecule(key) {
+      const def = MOLECULES[key];
+      if (def) loadMoleculeDef(def, key);
+    }
+
+    function selectBohrAtom(symbol) {
+      const def = BOHR_ATOMS[symbol];
+      if (!def) return;
+      cancelReaction();
+      clearWorld();
+      if (split) toggleSplit();
+      activeDiscipline = 'bohr';
+      currentPhysicsKey = null;
+      physicsSubControlsEl.innerHTML = '';
+      splitBtn.disabled = true;
+
+      activeSim = createBohrLab(symbol, (text, badge) => setDetail(text, badge));
+      world.add(activeSim.group);
+      updateLegend([]);
+      fitCameraToWorld();
+
+      clearSelectionPills();
+      document.querySelectorAll('[data-bohr]').forEach((b) => b.classList.toggle('active', b.dataset.bohr === symbol));
+
+      setInfo(`Bohr Atom: ${def.name} (${def.symbol})`, def.info, `Shells: ${def.shells.join(' · ')}`, [`${def.protons}p⁺`, `${def.neutrons}n⁰`, `${def.shells.reduce((a, b) => a + b, 0)}e⁻`]);
+      setDetail('Click the nucleus or any orbiting electron to inspect its shell configuration.', `${def.symbol} Atom`);
+    }
+
+    function renderPhysicsSubControls(key, sim) {
+      physicsSubControlsEl.innerHTML = '';
+      if (key === 'pendulum') {
+        physicsSubControlsEl.innerHTML = `
+          <p class="section-kicker">Gravity Environment</p>
+          <div class="quick-chips" style="margin-bottom:10px;">
+            <button type="button" class="chip-btn active" data-p-grav="9.81" data-p-gname="Earth">Earth (9.81)</button>
+            <button type="button" class="chip-btn" data-p-grav="1.62" data-p-gname="Moon">Moon (1.62)</button>
+            <button type="button" class="chip-btn" data-p-grav="3.72" data-p-gname="Mars">Mars (3.72)</button>
+          </div>
+          <p class="section-kicker">String Length (L)</p>
+          <div class="quick-chips" style="margin-bottom:10px;">
+            <button type="button" class="chip-btn" data-p-len="1.0">1.0 m</button>
+            <button type="button" class="chip-btn active" data-p-len="1.5">1.5 m</button>
+            <button type="button" class="chip-btn" data-p-len="2.0">2.0 m</button>
+          </div>
+          <div class="quick-chips">
+            <button type="button" class="btn btn-forest btn-sm" id="p-pause">Pause / Resume</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="p-reset">Release Again</button>
+          </div>
+        `;
+        physicsSubControlsEl.querySelectorAll('[data-p-grav]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sim.setGravity(parseFloat(btn.dataset.pGrav), btn.dataset.pGname);
+            physicsSubControlsEl.querySelectorAll('[data-p-grav]').forEach((b) => b.classList.toggle('active', b === btn));
+          });
+        });
+        physicsSubControlsEl.querySelectorAll('[data-p-len]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sim.setLength(parseFloat(btn.dataset.pLen));
+            physicsSubControlsEl.querySelectorAll('[data-p-len]').forEach((b) => b.classList.toggle('active', b === btn));
+          });
+        });
+        physicsSubControlsEl.querySelector('#p-pause')?.addEventListener('click', () => sim.togglePause());
+        physicsSubControlsEl.querySelector('#p-reset')?.addEventListener('click', () => sim.reset());
+      } else if (key === 'projectile') {
+        physicsSubControlsEl.innerHTML = `
+          <p class="section-kicker">Launch Angle (θ)</p>
+          <div class="quick-chips" style="margin-bottom:10px;">
+            <button type="button" class="chip-btn" data-proj-ang="30">30°</button>
+            <button type="button" class="chip-btn active" data-proj-ang="45">45° (Max Range)</button>
+            <button type="button" class="chip-btn" data-proj-ang="60">60°</button>
+          </div>
+          <p class="section-kicker">Gravity</p>
+          <div class="quick-chips" style="margin-bottom:10px;">
+            <button type="button" class="chip-btn active" data-proj-grav="9.81" data-proj-gname="Earth">Earth (9.81)</button>
+            <button type="button" class="chip-btn" data-proj-grav="3.72" data-proj-gname="Mars">Mars (3.72)</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="proj-fire">🔥 Fire Projectile</button>
+        `;
+        physicsSubControlsEl.querySelectorAll('[data-proj-ang]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sim.setAngle(parseFloat(btn.dataset.projAng));
+            physicsSubControlsEl.querySelectorAll('[data-proj-ang]').forEach((b) => b.classList.toggle('active', b === btn));
+          });
+        });
+        physicsSubControlsEl.querySelectorAll('[data-proj-grav]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sim.setGravity(parseFloat(btn.dataset.projGrav), btn.dataset.projGname);
+            physicsSubControlsEl.querySelectorAll('[data-proj-grav]').forEach((b) => b.classList.toggle('active', b === btn));
+          });
+        });
+        physicsSubControlsEl.querySelector('#proj-fire')?.addEventListener('click', () => sim.fire());
+      } else if (key === 'orbits') {
+        physicsSubControlsEl.innerHTML = `
+          <p class="section-kicker">Simulation Time Speed</p>
+          <div class="quick-chips" style="margin-bottom:10px;">
+            <button type="button" class="chip-btn active" data-orb-spd="1">1× Speed</button>
+            <button type="button" class="chip-btn" data-orb-spd="3">3× Speed</button>
+            <button type="button" class="chip-btn" data-orb-spd="6">6× Speed</button>
+          </div>
+          <button type="button" class="btn btn-forest btn-sm" id="orb-pause">Pause / Resume Orbits</button>
+        `;
+        physicsSubControlsEl.querySelectorAll('[data-orb-spd]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sim.setSpeed(parseFloat(btn.dataset.orbSpd));
+            physicsSubControlsEl.querySelectorAll('[data-orb-spd]').forEach((b) => b.classList.toggle('active', b === btn));
+          });
+        });
+        physicsSubControlsEl.querySelector('#orb-pause')?.addEventListener('click', () => sim.togglePause());
+      }
+    }
+
+    function selectPhysicsLab(key) {
+      const def = PHYSICS_LABS[key];
+      if (!def) return;
+      cancelReaction();
+      clearWorld();
+      if (split) toggleSplit();
+
+      activeDiscipline = 'physics';
+      currentPhysicsKey = key;
+      splitBtn.disabled = true;
+      updateLegend([]);
+
+      const onReadout = ({ pills, detail }) => { setMetaPills(pills); setDetail(detail, def.name); };
+      const onInspect = (text, badge) => setDetail(text, badge);
+
+      if (key === 'pendulum') activeSim = createPendulumLab({}, onReadout, onInspect);
+      else if (key === 'projectile') activeSim = createProjectileLab({}, onReadout, onInspect);
+      else if (key === 'orbits') activeSim = createOrbitsLab({}, onReadout, onInspect);
+
+      if (activeSim) {
+        world.add(activeSim.group);
+        renderPhysicsSubControls(key, activeSim);
+        rebuildVRConsole();
+      }
+
+      clearSelectionPills();
+      document.querySelectorAll('[data-physics]').forEach((b) => b.classList.toggle('active', b.dataset.physics === key));
+
+      setInfo(def.title, def.info, def.formula, [def.name, 'Physics Lab']);
+      fitCameraToWorld();
+    }
+
+    function toggleSplit() {
+      if (activeDiscipline === 'physics' || activeDiscipline === 'bohr') return;
+      split = !split;
+      splitBtn.classList.toggle('active', split);
+      splitBtn.innerHTML = split ? '<span>🔗</span> Join Bonds' : '<span>✂️</span> Split Bonds';
+    }
+
+    function inspectAtom(atom) {
+      const e = atom.userData.elInfo || getElement(atom.userData.el);
+      labelAtom = atom;
+      selectRing.scale.setScalar(e.r * 1.05);
+      selectRing.visible = true;
+      labelEl.textContent = `${e.symbol} · ${e.name} (#${e.atomicNumber})`;
+      labelEl.style.display = renderer.xr.isPresenting ? 'none' : 'block';
+      setDetail(`${e.name} (${e.symbol}, atomic #${e.atomicNumber}, ${e.mass} u) has ${e.electrons} valence electron${e.electrons > 1 ? 's' : ''} available for covalent bonding.`, `${e.symbol} · Valence ${e.electrons}`);
+    }
+
+    // ---------- Desktop UI Bindings ----------
+    document.querySelectorAll('[data-mol]').forEach((btn) => btn.addEventListener('click', () => selectMolecule(btn.dataset.mol)));
+    document.querySelectorAll('[data-load-mol]').forEach((btn) => btn.addEventListener('click', () => {
+      activateSidebarTab('molecules');
+      selectMolecule(btn.dataset.loadMol);
+      document.getElementById('lab')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    document.querySelectorAll('[data-load-bohr]').forEach((btn) => btn.addEventListener('click', () => {
+      activateSidebarTab('chemlabs');
+      selectBohrAtom(btn.dataset.loadBohr);
+      document.getElementById('lab')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    document.querySelectorAll('[data-load-physics]').forEach((btn) => btn.addEventListener('click', () => {
+      activateSidebarTab('physics');
+      selectPhysicsLab(btn.dataset.loadPhysics);
+      document.getElementById('lab')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    document.querySelectorAll('[data-rxn]').forEach((btn) => btn.addEventListener('click', () => startReaction(btn.dataset.rxn)));
+    document.querySelectorAll('[data-bohr]').forEach((btn) => btn.addEventListener('click', () => selectBohrAtom(btn.dataset.bohr)));
+    document.querySelectorAll('[data-physics]').forEach((btn) => btn.addEventListener('click', () => selectPhysicsLab(btn.dataset.physics)));
+
+    splitBtn.addEventListener('click', toggleSplit);
+    rotateBtn.addEventListener('click', () => { autoRotate = !autoRotate; rotateBtn.classList.toggle('active', autoRotate); });
+    allLabelsBtn.addEventListener('click', () => {
+      showAllLabels = !showAllLabels;
+      allLabelsBtn.classList.toggle('active', showAllLabels);
+      allMiniTags.forEach((t) => { t.el.style.display = showAllLabels ? 'block' : 'none'; });
+    });
+
+    vrPreviewBtn?.addEventListener('click', () => {
+      vrPreviewMode = !vrPreviewMode;
+      vrPreviewBtn.classList.toggle('active', vrPreviewMode);
+      vrRoom.visible = vrPreviewMode;
+      ui.visible = vrPreviewMode;
+      pedestalRing.visible = !vrPreviewMode;
+      if (vrPreviewMode) {
+        stageCard.classList.remove('theme-studio', 'theme-grid');
+        stageCard.classList.add('theme-dark');
+        ui.position.set(0, 0.92, -1.05);
+        ui.scale.setScalar(0.85);
+        resetWorldPose();
+      } else {
+        stageCard.classList.remove('theme-dark');
+        stageCard.classList.add('theme-studio');
+        ui.position.set(0, 0, 0);
+        ui.scale.setScalar(1);
+        fitCameraToWorld();
+      }
+    });
+
+    resetCamBtn.addEventListener('click', () => { world.rotation.set(0, 0, 0); fitCameraToWorld(); });
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) stageCard.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+    navFullscreenBtn?.addEventListener('click', () => {
+      document.getElementById('lab')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(toggleFullscreen, 250);
+    });
+
+    document.querySelectorAll('[data-stage-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.stageTheme;
+        stageCard.classList.remove('theme-studio', 'theme-dark', 'theme-grid');
+        stageCard.classList.add(`theme-${theme}`);
+        pedestalRing.material.color.setHex(theme === 'dark' ? 0x6ee7b7 : 0x1b4332);
+        pedestalRing.material.opacity = theme === 'dark' ? 0.22 : 0.14;
+        document.querySelectorAll('[data-stage-theme]').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.querySelectorAll('[data-tab]').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => activateSidebarTab(tabBtn.dataset.tab));
+    });
+
+    async function runPubChemSearch(query) {
+      pubchemStatus.classList.remove('error');
+      pubchemStatus.textContent = `Fetching 3D coordinates for "${query}" from PubChem...`;
+      try {
+        const def = await fetchPubChem3D(query);
+        loadMoleculeDef(def, null);
+        pubchemStatus.textContent = `Loaded ${def.title} (${def.atoms.length} atoms).`;
+      } catch (err) {
+        pubchemStatus.classList.add('error');
+        pubchemStatus.textContent = err.message || 'Unable to load compound from PubChem.';
+      }
+    }
+    pubchemForm.addEventListener('submit', (e) => { e.preventDefault(); runPubChemSearch(pubchemInput.value); });
+    document.querySelectorAll('[data-pubchem]').forEach((chip) => chip.addEventListener('click', () => {
+      pubchemInput.value = chip.dataset.pubchem;
+      runPubChemSearch(chip.dataset.pubchem);
+    }));
+
+    async function checkWebXRStatus() {
+      if (!vrCompatBadgeEl) return;
+      if (!('xr' in navigator)) {
+        vrCompatBadgeEl.textContent = window.location.protocol === 'file:'
+          ? 'Desktop 3D Active · Serve over HTTPS/localhost for VR'
+          : 'Desktop 3D Active · Open in Quest / Pico for VR';
+        return;
+      }
+      try {
+        const vrOk = await navigator.xr.isSessionSupported('immersive-vr');
+        const arOk = await navigator.xr.isSessionSupported('immersive-ar');
+        if (vrOk && arOk) { vrCompatBadgeEl.textContent = 'VR + AR Headset Ready'; vrCompatBadgeEl.classList.add('ready'); }
+        else if (vrOk) { vrCompatBadgeEl.textContent = 'VR Headset Ready (WebXR)'; vrCompatBadgeEl.classList.add('ready'); }
+        else if (arOk) { vrCompatBadgeEl.textContent = 'AR Device Ready (WebXR)'; vrCompatBadgeEl.classList.add('ready'); }
+        else { vrCompatBadgeEl.textContent = 'Desktop 3D Active · Use Quest / Pico Browser for VR'; }
+      } catch {
+        vrCompatBadgeEl.textContent = 'Desktop 3D Active';
+      }
+    }
+    checkWebXRStatus();
+
+    // ---------- Floating 3D VR Console ----------
+    const consoleGroup = new THREE.Group();
+    consoleGroup.position.set(0, -0.05, 0);
+    consoleGroup.rotation.x = -0.28;
+    ui.add(consoleGroup);
+
+    let vrConsoleTab = 'molecules';
+    const uiButtons = [];
+
+    function makeVRCanvasButton(label, x, y, w, h, bg, onClick) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 176;
+      const g = c.getContext('2d');
+      g.fillStyle = bg;
+      g.beginPath(); g.roundRect(6, 6, 500, 164, 28); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.28)'; g.lineWidth = 4; g.stroke();
+      g.fillStyle = '#ffffff'; g.font = 'bold 44px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(label, 256, 90);
+
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      mesh.position.set(x, y, 0.01);
+      mesh.userData.onClick = onClick;
+      consoleGroup.add(mesh);
+      uiButtons.push(mesh);
+    }
+
+    function rebuildVRConsole() {
+      while (consoleGroup.children.length) {
+        const child = consoleGroup.children[0];
+        consoleGroup.remove(child);
+        if (child.material?.map) child.material.map.dispose();
+        child.material?.dispose();
+        child.geometry?.dispose();
+      }
+      uiButtons.length = 0;
+
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.72), new THREE.MeshBasicMaterial({ color: 0x0f1f1a, transparent: true, opacity: 0.88 }));
+      plate.position.set(0, 0, -0.005);
+      consoleGroup.add(plate);
+
+      const tabs = [['molecules', 'Molecules'], ['reactions', 'Reactions & Bohr'], ['physics', 'Physics Labs'], ['tools', 'VR Tools']];
+      tabs.forEach(([key, label], i) => {
+        const x = (i - 1.5) * 0.49;
+        makeVRCanvasButton(label, x, 0.24, 0.46, 0.14, vrConsoleTab === key ? '#C05621' : '#1B4332', () => {
+          vrConsoleTab = key;
+          rebuildVRConsole();
+        });
+      });
+
+      let items = [];
+      if (vrConsoleTab === 'molecules') {
+        items = [
+          ['Water (H₂O)', () => selectMolecule('water')], ['Methane (CH₄)', () => selectMolecule('methane')],
+          ['Ammonia (NH₃)', () => selectMolecule('ammonia')], ['CO₂', () => selectMolecule('co2')],
+          ['Ethene', () => selectMolecule('ethene')], ['Ethanol', () => selectMolecule('ethanol')]
+        ];
+      } else if (vrConsoleTab === 'reactions') {
+        items = [
+          ['2H₂ + O₂ → 2H₂O', () => startReaction('water_synthesis')], ['N₂ + 3H₂ → 2NH₃', () => startReaction('ammonia_synthesis')],
+          ['CH₄ + 2O₂', () => startReaction('methane_combustion')], ['Bohr: Hydrogen', () => selectBohrAtom('H')],
+          ['Bohr: Carbon', () => selectBohrAtom('C')], ['Bohr: Oxygen', () => selectBohrAtom('O')]
+        ];
+      } else if (vrConsoleTab === 'physics') {
+        items = [['Pendulum', () => selectPhysicsLab('pendulum')], ['Projectile', () => selectPhysicsLab('projectile')], ['Planetary Orbits', () => selectPhysicsLab('orbits')]];
+        if (currentPhysicsKey === 'pendulum' && activeSim) {
+          items.push(['Earth 9.81', () => activeSim.setGravity(9.81, 'Earth')], ['Moon 1.62', () => activeSim.setGravity(1.62, 'Moon')], ['Pause / Play', () => activeSim.togglePause()]);
+        } else if (currentPhysicsKey === 'projectile' && activeSim) {
+          items.push(['Angle 30°', () => activeSim.setAngle(30)], ['Angle 45°', () => activeSim.setAngle(45)], ['Fire Again', () => activeSim.fire()]);
+        } else if (currentPhysicsKey === 'orbits' && activeSim) {
+          items.push(['Speed 1×', () => activeSim.setSpeed(1)], ['Speed 3×', () => activeSim.setSpeed(3)], ['Pause / Play', () => activeSim.togglePause()]);
+        }
+      } else {
+        items = [
+          [split ? 'Join Bonds' : 'Split Bonds', () => { toggleSplit(); rebuildVRConsole(); }],
+          [autoRotate ? 'Stop Spin' : 'Auto Spin', () => { autoRotate = !autoRotate; rotateBtn.classList.toggle('active', autoRotate); rebuildVRConsole(); }],
+          ['Size +', () => world.scale.multiplyScalar(1.18)], ['Size −', () => world.scale.multiplyScalar(0.85)],
+          ['Reset Pose', () => resetWorldPose()], ['Exit VR', () => renderer.xr.getSession()?.end()]
+        ];
+      }
+
+      items.slice(0, 6).forEach(([label, fn], idx) => {
+        const col = idx % 3, row = Math.floor(idx / 3);
+        makeVRCanvasButton(label, (col - 1) * 0.65, row === 0 ? 0.02 : -0.18, 0.60, 0.15, '#2d6a4f', fn);
+      });
+    }
+    rebuildVRConsole();
+
+    // ---------- VR Controllers ----------
+    const controllerModelFactory = new XRControllerModelFactory();
+    const vrRaycaster = new THREE.Raycaster();
+    const tmpMatrix = new THREE.Matrix4();
+    const rayOrigin = new THREE.Vector3();
+    const rayDir = new THREE.Vector3();
+
+    const controllerStates = [0, 1].map((i) => {
+      const controller = renderer.xr.getController(i);
+      const grip = renderer.xr.getControllerGrip(i);
+      grip.add(controllerModelFactory.createControllerModel(grip));
+      scene.add(grip);
+
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -2.5)]), new THREE.LineBasicMaterial({ color: 0xf59e0b }));
+      controller.add(line);
+
+      const hitDot = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+      hitDot.visible = false;
+      scene.add(hitDot);
+      scene.add(controller);
+
+      const st = { controller, line, hitDot, inputSource: null, grabbing: false, prevPos: new THREE.Vector3(), prevQuat: new THREE.Quaternion() };
+      controller.addEventListener('connected', (e) => { st.inputSource = e.data; });
+      controller.addEventListener('disconnected', () => { st.inputSource = null; st.grabbing = false; st.hitDot.visible = false; });
+      controller.addEventListener('selectstart', () => onXRSelect(st));
+      controller.addEventListener('squeezestart', () => {
+        st.grabbing = true;
+        st.prevPos.setFromMatrixPosition(controller.matrixWorld);
+        st.prevQuat.setFromRotationMatrix(controller.matrixWorld);
+        pulseHaptics(st, 0.35, 30);
+      });
+      controller.addEventListener('squeezeend', () => { st.grabbing = false; });
+      return st;
+    });
+
+    function pulseHaptics(st, strength = 0.4, ms = 35) {
+      st.inputSource?.gamepad?.hapticActuators?.[0]?.pulse?.(strength, ms);
+    }
+
+    function getInteractiveTargets() {
+      return activeSim ? activeSim.interactables : parts.flatMap((p) => p.atoms);
+    }
+
+    function onXRSelect(st) {
+      tmpMatrix.identity().extractRotation(st.controller.matrixWorld);
+      rayOrigin.setFromMatrixPosition(st.controller.matrixWorld);
+      rayDir.set(0, 0, -1).applyMatrix4(tmpMatrix);
+      vrRaycaster.ray.set(rayOrigin, rayDir);
+
+      const btn = vrRaycaster.intersectObjects(uiButtons, false)[0];
+      if (btn) { pulseHaptics(st, 0.55, 45); btn.object.userData.onClick(); return; }
+
+      const targetHit = vrRaycaster.intersectObjects(getInteractiveTargets(), false)[0];
+      if (targetHit) {
+        pulseHaptics(st, 0.45, 35);
+        if (activeSim) activeSim.onInteract(targetHit.object);
+        else inspectAtom(targetHit.object);
+      }
+    }
+
+    function updateVRControllers(dt) {
+      if (!renderer.xr.isPresenting) return;
+      uiButtons.forEach((b) => b.scale.lerp(new THREE.Vector3(1, 1, 1), 0.25));
+
+      controllerStates.forEach((st) => {
+        const c = st.controller;
+        if (st.grabbing) {
+          const curPos = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld);
+          world.position.add(curPos.clone().sub(st.prevPos));
+          st.prevPos.copy(curPos);
+
+          const curQuat = new THREE.Quaternion().setFromRotationMatrix(c.matrixWorld);
+          world.quaternion.premultiply(curQuat.clone().multiply(st.prevQuat.clone().invert()));
+          st.prevQuat.copy(curQuat);
+        }
+
+        const axes = st.inputSource?.gamepad?.axes;
+        if (axes && axes.length >= 4) {
+          const axX = Math.abs(axes[2]) > 0.18 ? axes[2] : 0;
+          const axY = Math.abs(axes[3]) > 0.18 ? axes[3] : 0;
+          if (axX !== 0 || axY !== 0) {
+            if (st.inputSource.handedness === 'left') {
+              world.position.z = THREE.MathUtils.clamp(world.position.z + axY * dt * 1.1, -3.5, -0.55);
+              world.scale.setScalar(THREE.MathUtils.clamp(world.scale.x + axX * dt * 0.25, 0.14, 0.85));
+            } else {
+              world.rotation.y += axX * dt * 1.8;
+              world.rotation.x = THREE.MathUtils.clamp(world.rotation.x + axY * dt * 1.4, -1.2, 1.2);
+            }
+          }
+        }
+
+        tmpMatrix.identity().extractRotation(c.matrixWorld);
+        rayOrigin.setFromMatrixPosition(c.matrixWorld);
+        rayDir.set(0, 0, -1).applyMatrix4(tmpMatrix);
+        vrRaycaster.ray.set(rayOrigin, rayDir);
+
+        const hits = vrRaycaster.intersectObjects([...uiButtons, ...getInteractiveTargets()], false);
+        if (hits.length > 0) {
+          st.hitDot.position.copy(hits[0].point);
+          st.hitDot.visible = true;
+          st.line.scale.z = Math.max(0.1, hits[0].distance / 2.5);
+          if (uiButtons.includes(hits[0].object)) hits[0].object.scale.set(1.07, 1.07, 1.07);
+        } else {
+          st.hitDot.visible = false;
+          st.line.scale.z = 1;
+        }
+      });
+    }
+
+    // ---------- Animation Loop ----------
+    function updateBonds(p) {
+      p.bonds.forEach(({ m, a, b }) => {
+        m.visible = !split;
+        if (!split) {
+          const dir = new THREE.Vector3().subVectors(b.position, a.position);
+          const len = dir.length();
+          if (len > 1e-4) {
+            m.position.addVectors(a.position, b.position).multiplyScalar(0.5);
+            m.quaternion.setFromUnitVectors(UP, dir.clone().normalize());
+            m.scale.set(1, len, 1);
+          }
+        }
+      });
+    }
+
+    function projectToStage(worldPos) {
+      const v = worldPos.clone().project(camera);
+      return { visible: v.z <= 1, x: ((v.x + 1) / 2) * stageCard.clientWidth, y: ((1 - v.y) / 2) * stageCard.clientHeight };
+    }
+
+    function placeLabels() {
+      if (renderer.xr.isPresenting) return;
+      if (labelAtom) {
+        const wp = labelAtom.getWorldPosition(new THREE.Vector3());
+        selectRing.position.copy(wp);
+        selectRing.lookAt(camera.position);
+        const pt = projectToStage(wp);
+        if (pt.visible) { labelEl.style.left = `${pt.x}px`; labelEl.style.top = `${pt.y}px`; labelEl.style.display = 'block'; }
+        else { labelEl.style.display = 'none'; }
+      }
+      if (showAllLabels && activeDiscipline === 'molecules') {
+        allMiniTags.forEach(({ atom, el }) => {
+          const pt = projectToStage(atom.getWorldPosition(new THREE.Vector3()));
+          if (pt.visible) { el.style.left = `${pt.x}px`; el.style.top = `${pt.y}px`; el.style.display = 'block'; }
+          else { el.style.display = 'none'; }
+        });
+      }
+    }
+
+    function frame() {
+      const dt = Math.min(0.05, clock.getDelta());
+      if (!renderer.xr.isPresenting) {
+        controls.update();
+        if (autoRotate && !reacting) world.rotation.y += dt * 0.45;
+      } else {
+        updateVRControllers(dt);
+        if (autoRotate && !reacting) world.rotation.y += dt * 0.4;
+      }
+
+      parts.forEach((p) => {
+        p.atoms.forEach((a) => a.position.lerp(split ? a.userData.apart : a.userData.home, 0.08));
+        updateBonds(p);
+      });
+      if (activeSim) activeSim.update(dt);
+
+      if (reacting && activeReaction) {
+        const t = Math.min(1, (performance.now() - reactStart) / 2600);
+        const e = t * t * (3 - 2 * t);
+        reactObjs.forEach((o) => o.position.lerpVectors(o.userData.from, o.userData.to, e));
+        reactionProgressBar.style.width = `${Math.round(t * 100)}%`;
+        if (t >= 1) finishReaction();
+      }
+
+      placeLabels();
+      renderer.render(scene, camera);
+    }
+    renderer.setAnimationLoop(frame);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downAt = null;
+    renderer.domElement.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      if (ui.visible) {
+        const btnHit = raycaster.intersectObjects(uiButtons, false)[0];
+        if (btnHit) { btnHit.object.userData.onClick(); return; }
+      }
+      const hit = raycaster.intersectObjects(getInteractiveTargets(), false)[0];
+      if (hit) {
+        if (activeSim) activeSim.onInteract(hit.object);
+        else inspectAtom(hit.object);
+      } else {
+        labelAtom = null; selectRing.visible = false; labelEl.style.display = 'none';
+      }
+    });
+
+    const xrBar = document.getElementById('xrbar');
+    [ARButton.createButton(renderer), VRButton.createButton(renderer)].forEach((b) => {
+      b.style.position = 'static'; b.style.transform = 'none'; b.style.left = ''; b.style.bottom = '';
+      xrBar.appendChild(b);
+    });
+
+    renderer.xr.addEventListener('sessionstart', () => {
+      const isVR = renderer.xr.getSession()?.mode === 'immersive-vr';
+      vrRoom.visible = isVR;
+      pedestalRing.visible = false;
+      ui.visible = true;
+      labelEl.style.display = 'none'; labelAtom = null; selectRing.visible = false;
+      if (isVR) { ui.position.set(0, 0.88, -1.02); ui.scale.setScalar(0.82); }
+      else { ui.position.set(0, 0.25, -1.05); ui.scale.setScalar(0.55); }
+      resetWorldPose();
+      rebuildVRConsole();
+    });
+
+    renderer.xr.addEventListener('sessionend', () => {
+      vrRoom.visible = vrPreviewMode;
+      pedestalRing.visible = !vrPreviewMode;
+      ui.visible = vrPreviewMode;
+      if (!vrPreviewMode) { ui.position.set(0, 0, 0); ui.scale.setScalar(1); fitCameraToWorld(); }
+      controllerStates.forEach((st) => { st.grabbing = false; st.hitDot.visible = false; });
+    });
+
+    function resizeRenderer() {
+      const w = stageCard.clientWidth, h = stageCard.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', resizeRenderer);
+    new ResizeObserver(resizeRenderer).observe(stageCard);
+
+    selectMolecule('water');
+  </script>
 </body>
 </html>
