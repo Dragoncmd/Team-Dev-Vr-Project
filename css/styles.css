@@ -622,7 +622,7 @@ button {
 
 .panel-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   background: var(--surface-muted);
   padding: 6px;
   gap: 5px;
@@ -1091,6 +1091,60 @@ button {
   padding: 7px 12px;
   font-size: 0.82rem;
   border-radius: 10px;
+}
+
+/* ---------- Custom Lab ---------- */
+.custom-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.form-row > * {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.inline-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.inline-field input[type="color"] {
+  width: 44px;
+  height: 34px;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.inline-field .pubchem-input {
+  width: 90px;
+  flex: none;
+}
+
+.coef-sel {
+  flex: 0 0 64px !important;
+}
+
+.custom-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
 }
 
 /* ---------- Physics Sliders ---------- */
